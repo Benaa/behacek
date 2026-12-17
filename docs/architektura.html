@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="cs"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Běháček · Od zápisu k výsledkům</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#153e33;--muted:#48665e;--accent:#fa5a23;--line:#cbd9ce;--wash:#e7f0e5;--paper:#f8f8f2;--rust:#a6340e}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.53 "Segoe UI",system-ui,sans-serif}
+main,header,footer{width:min(1120px,91%);margin:auto}
+header,footer,.logo,.hrow,.controls,label,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:21px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--muted)}
+.logo{font-size:25px;letter-spacing:-1px;font-weight:800;gap:9px;color:var(--ink)}
+h1,h2,h3,p{margin:0}
+h1,h2{letter-spacing:-.043em;line-height:1.13}
+h1{font-size:clamp(38px,5.5vw,68px);font-family:Georgia,serif;font-weight:normal}
+h2{font-size:clamp(27px,3vw,36px);margin-bottom:20px}
+h3{font-size:19px;line-height:1.25;letter-spacing:-.02em}
+.hero{padding:40px 0 31px}
+.hero p{font-size:clamp(17px,2vw,20px);max-width:785px;margin-top:16px;color:var(--muted)}
+small,.tag{font-weight:700;letter-spacing:.11em;text-transform:uppercase;font-size:12px}
+.tag{color:var(--rust);display:block;margin-bottom:10px}
+a{color:var(--ink);text-underline-offset:3px}
+a:hover{color:var(--rust)}
+.map{background:#123d32;color:white;padding:28px 30px;border-radius:20px}
+.map h2{color:white;margin:0 0 10px;font-size:clamp(23px,3vw,32px)}
+.flow{display:block;width:100%;text-anchor:middle}
+.flow .nt{fill:var(--ink);font-weight:700;font-size:18px}
+.flow .ns{fill:#385d50;font-size:14px}
+.flow .ln{font-size:14px;font-weight:600}
+.mobileFlow{display:none;max-width:390px;margin:auto}
+@media(max-width:940px){.wideFlow{display:none}.mobileFlow{display:block}.map p{margin-top:14px}}
+.bar .price{background:var(--accent)}
+.map p{font-size:14px;border-top:1px solid #ffffff36;margin-top:23px;padding-top:17px;color:#e3f1e7}
+.map p strong{color:#ffa87e}
+section{margin:38px 0}
+.controls{flex-wrap:wrap;justify-content:flex-start;gap:7px;margin-bottom:18px}
+button{color:var(--ink);background:transparent;font:inherit;font-weight:600;font-size:15px;cursor:pointer;border:1px solid #b0c5ba;border-radius:30px;padding:10px 16px}
+button:hover{background:var(--wash)}
+button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+:focus-visible{outline:3px solid #d05519;outline-offset:3px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;counter-reset:step;list-style:none;padding:0;margin:0}
+.steps li{position:relative;padding-top:18px;border-top:2px solid #b3c9b9;counter-increment:step}
+.steps li:before{content:counter(step);display:grid;place-items:center;background:var(--wash);width:30px;height:30px;border-radius:100%;font-size:15px;font-weight:700;margin-bottom:11px}
+.steps li:last-child{border-color:var(--accent)}
+.steps li:last-child:before{color:#922b09;background:#ffe0cc}
+.steps p,details p,.desc{font-size:15px;color:var(--muted);margin-top:7px}
+.note{padding:14px 18px;border-left:4px solid var(--accent);background:#fff0df;margin-top:20px;font-size:15px}
+.panel{display:grid;grid-template-columns:1.03fr 1fr;gap:40px;border-top:1px solid var(--line);padding-top:32px}
+.files{display:grid;gap:15px}
+.files div{border-bottom:1px solid var(--line);padding:0 0 14px}
+.files div:last-child{border:0}
+code{font:600 .92em Consolas,monospace;color:#145539;overflow-wrap:anywhere}
+.files p{font-size:15px;color:var(--muted);margin-top:3px}
+.archive{background:var(--wash);border-radius:16px;padding:25px}
+.archive h3{margin-bottom:13px}
+.line{font-size:15px;padding:4px 0}
+.line b{font-size:21px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.archive hr{border:0;border-bottom:1px solid #bfd2c1;margin:13px 0}
+.usage{background:#bfd4c2;border-radius:5px;height:9px;margin:12px 0}
+.usage div{height:100%;border-radius:5px;width:2.7511%;background:#286854}
+.calc{background:white;border:1px solid var(--line);border-radius:18px;padding:28px}
+.calc .panel{border:0;padding:0;margin-top:20px;align-items:center}
+label{font-weight:600}
+output{font-variant-numeric:tabular-nums}
+input{display:block;width:100%;margin:12px 0 22px;accent-color:#21654e;cursor:pointer}
+.scores{padding:0 4px}
+.scores .line{font-size:16px;align-items:baseline}
+.scores .line b{font-size:25px}
+.bar{background:#edf1eb;height:13px;border-radius:4px;overflow:hidden;margin:5px 0 12px}
+.bar span{display:block;height:100%;background:#367659}
+details{border-top:1px solid var(--line);padding:16px 0}
+summary{font-size:18px;font-weight:650;cursor:pointer}
+details p{max-width:850px;margin:9px 0 0}
+footer{padding:18px 0 36px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;flex-wrap:wrap}
+footer a{margin-right:15px}
+@media(max-width:900px){.steps{grid-template-columns:1fr 1fr}.map{padding:23px 16px}.panel{gap:23px}.calc{padding:20px}}
+@media(max-width:720px){.hero{padding:25px 0}.panel{grid-template-columns:1fr}
+.hrow{flex-wrap:wrap}.logo{font-size:21px}header{font-size:12px}header>span:last-child{text-align:right}
+section{margin:30px 0}.calc .panel{gap:5px}button{font-size:14px;padding:10px 12px}
+}
+@media(max-width:520px){.steps{grid-template-columns:1fr;gap:14px}.steps li{padding:4px 0 0 42px;border:0}.steps li:before{position:absolute;left:0;top:2px}.archive,.calc{padding:18px}.scores .line{font-size:14px}.scores .line b{font-size:21px}}
+@media print{body{background:white;font-size:11pt}main,header,footer{width:100%}*{print-color-adjust:exact}section,details,.map,.panel{break-inside:avoid}button[aria-pressed=false],#reset{display:none}h1{font-size:35pt}h2{font-size:20pt}}
+</style></head>
+<body>
+<header><span class="logo"><svg width="35" height="35" viewBox="0 0 38 38" aria-hidden="true"><path fill="#ff581e" d="M1 4L19 9 37 4V30L19 36 1 30Z"/><path fill="#fff" d="M3 6.7L18 11 3 28ZM20 33.5V12L35 28Z"/><path fill="#000" opacity=".14" d="M19 9L37 4V30L19 36Z"/></svg>Běháček</span><span>Architektura projektu &nbsp; / &nbsp; 17. 12. 2026</span></header>
+<main><div class="hero"><h1>Od zápisu k výsledkům</h1>
+<p>GitHub doručí stránku a uchová běhy. Cloudflare zkontroluje každý zápis. Body a pořadí spočítá přímo telefon nebo počítač návštěvníka.</p></div>
+<section class="map" id="architektura"><h2>Architektura v kostce</h2>
+<svg class="flow wideFlow" viewBox="0 0 1060 286" role="img" aria-label="GitHub Pages dodá stránku do prohlížeče. Ten čte a zapisuje přes Cloudflare Worker do větve results. Odtud lze přímo načíst fotky a náhradní výsledky. Historické sešity se importovaly jednorázově."><defs><marker id="warr" viewBox="0 0 10 10" refX="9" refY="5" orient="auto-start-reverse" markerWidth="5" markerHeight="5"><path d="M0 0L10 5 0 10Z" fill="#e0efe0"/></marker><marker id="walt" viewBox="0 0 10 10" refX="9" refY="5" orient="auto-start-reverse" markerWidth="5" markerHeight="5"><path d="M0 0L10 5 0 10Z" fill="#ffb288"/></marker></defs>
+<g transform="translate(2 35)"><rect rx="13" width="180" height="78" fill="#f6faf3"/><text class="nt" x="90" y="32">GitHub Pages</text><text class="ns" x="90" y="55">Web z main/docs</text></g><g transform="translate(270 35)"><rect rx="13" width="218" height="78" fill="#f6faf3"/><text class="nt" x="109" y="32">Mobil nebo počítač</text><text class="ns" x="109" y="55">Formuláře a výpočet bodů</text></g><g transform="translate(595 35)"><rect rx="13" width="206" height="78" fill="#f6faf3"/><text class="nt" x="103" y="32">Cloudflare Worker</text><text class="ns" x="103" y="55">Kontrola dat a oprávnění</text></g><g transform="translate(891 35)"><rect rx="13" width="167" height="78" fill="#ffe2ce"/><text class="nt" x="83.5" y="32">GitHub · results</text><text class="ns" x="83.5" y="55">Uložené výsledky</text></g><g transform="translate(518 200)"><rect rx="13" width="190" height="78" fill="#dceada"/><text class="nt" x="95" y="32">Historické sešity</text><text class="ns" x="95" y="55">Excel</text></g><path d="M184 74H268" fill="none" stroke="#e0efe0" stroke-width="2" marker-end="url(#warr)"/><text class="ln" x="226" y="58" fill="#f6faf3">Stránka</text><path d="M490 74H593" fill="none" stroke="#e0efe0" stroke-width="2" marker-start="url(#warr)" marker-end="url(#warr)"/><text class="ln" x="541" y="58" fill="#f6faf3">Čtení a zápis</text><path d="M803 74H889" fill="none" stroke="#e0efe0" stroke-width="2" marker-start="url(#warr)" marker-end="url(#warr)"/><text class="ln" x="846" y="58" fill="#f6faf3">GitHub API</text><path d="M973 115V158H379V115" fill="none" stroke="#ffb288" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#walt)"/><text class="ln" x="674" y="147" fill="#ffc09e">Fotky a náhradní čtení</text><path d="M710 239H1025V115" fill="none" stroke="#e0efe0" stroke-width="2" marker-end="url(#warr)"/><text class="ln" x="856" y="226" fill="#f6faf3">Jednorázový import</text>
+</svg>
+<svg class="flow mobileFlow" viewBox="0 0 334 569" role="img" aria-label="GitHub Pages dodá stránku do prohlížeče. Ten čte a zapisuje přes Cloudflare Worker do větve results. Odtud lze přímo načíst fotky a náhradní výsledky. Historické sešity se importovaly jednorázově."><defs><marker id="marr" viewBox="0 0 10 10" refX="9" refY="5" orient="auto-start-reverse" markerWidth="5" markerHeight="5"><path d="M0 0L10 5 0 10Z" fill="#e0efe0"/></marker><marker id="malt" viewBox="0 0 10 10" refX="9" refY="5" orient="auto-start-reverse" markerWidth="5" markerHeight="5"><path d="M0 0L10 5 0 10Z" fill="#ffb288"/></marker></defs>
+<g transform="translate(3 3)"><rect rx="13" width="270" height="78" fill="#f6faf3"/><text class="nt" x="135" y="32">GitHub Pages</text><text class="ns" x="135" y="55">Web z main/docs</text></g><g transform="translate(3 124)"><rect rx="13" width="270" height="78" fill="#f6faf3"/><text class="nt" x="135" y="32">Mobil nebo počítač</text><text class="ns" x="135" y="55">Formuláře a výpočet bodů</text></g><g transform="translate(3 245)"><rect rx="13" width="270" height="78" fill="#f6faf3"/><text class="nt" x="135" y="32">Cloudflare Worker</text><text class="ns" x="135" y="55">Kontrola dat a oprávnění</text></g><g transform="translate(3 366)"><rect rx="13" width="270" height="78" fill="#ffe2ce"/><text class="nt" x="135" y="32">GitHub · results</text><text class="ns" x="135" y="55">Uložené výsledky</text></g><g transform="translate(3 487)"><rect rx="13" width="270" height="78" fill="#dceada"/><text class="nt" x="135" y="32">Historické sešity</text><text class="ns" x="135" y="55">Excel</text></g><path d="M45 83V122" fill="none" stroke="#e0efe0" stroke-width="2" marker-end="url(#marr)"/><text class="ln" x="139" y="107" fill="#f6faf3">Stránka</text><path d="M45 205V243" fill="none" stroke="#e0efe0" stroke-width="2" marker-start="url(#marr)" marker-end="url(#marr)"/><text class="ln" x="146" y="229" fill="#f6faf3">Čtení a zápis</text><path d="M45 326V364" fill="none" stroke="#e0efe0" stroke-width="2" marker-start="url(#marr)" marker-end="url(#marr)"/><text class="ln" x="143" y="350" fill="#f6faf3">GitHub API</text><path d="M45 485V446" fill="none" stroke="#e0efe0" stroke-width="2" marker-end="url(#marr)"/><text class="ln" x="149" y="472" fill="#f6faf3">Jednorázový import</text><path d="M275 405H321V163H275" fill="none" stroke="#ffb288" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#malt)"/><text fill="#ffc09e" transform="translate(308 284) rotate(-90)" class="ln">Fotky a náhradní čtení</text>
+</svg>
+<p><strong>Přerušovaná šipka</strong> &nbsp; Prohlížeč načítá fotky přímo z GitHubu. Při výpadku Workeru tudy zkusí načíst i výsledky, ale zápis vypne. Excel sloužil k jednorázovému převodu starších závodů.</p></section>
+<section><span class="tag">01 &nbsp; Tok dat</span><h2>Co se děje na pozadí?</h2>
+<div class="controls" role="group" aria-label="Vyber situaci"><button aria-pressed="true" aria-controls="scene0">Uložení běhu</button><button aria-pressed="false" aria-controls="scene1">Otevření webu</button><button aria-pressed="false" aria-controls="scene2">Dva týmy zároveň</button><button aria-pressed="false" aria-controls="scene3">Úprava pořadatelem</button><button aria-pressed="false" aria-controls="scene4">Výpadek spojení</button></div>
+<div aria-live="polite"><div id="scene0" ><ol class="steps"><li><h3>Tým vyplní formulář</h3><p>Mobil přidělí běhu vlastní ID. Odešle jméno, navštívené kontroly, zpoždění a poznámku.</p></li><li><h3>Worker ověří údaje</h3><p>Načte aktuální data. Ověří, že závod je otevřený, jméno volné a kontroly platné.</p></li><li><h3>GitHub uloží změnu</h3><p>Soubor týmu, údaje závodu a společný souhrn se zapíší najednou v jedné verzi.</p></li><li><h3>Mobil potvrdí zápis</h3><p>Po úspěšné odpovědi se ukáže „Běh je uložený“. Prohlížeč má nová data pro výpočet výsledků.</p></li></ol><p class="note">Pokud potvrzení chybí, ověř jméno v jiné kartě. Zápis už mohl projít, i když se odpověď ztratila.</p></div><div id="scene1" hidden><ol class="steps"><li><h3>Načtení stránky</h3><p>QR kód vede na web GitHub Pages. Prohlížeč načte HTML včetně stylů a skriptů.</p></li><li><h3>Dotaz na výsledky</h3><p>Prohlížeč požádá Worker o data přes GET /api. Worker zjistí poslední verzi větve results.</p></li><li><h3>Jeden souhrn</h3><p>Worker načte index.json z dané verze. Vrátí všechny závody a běhy v jedné odpovědi.</p></li><li><h3>Zobrazení výsledků</h3><p>Body se počítají v prohlížeči. U otevřeného závodu se výsledky odhalí až po kliknutí.</p></li></ol><p class="note">Data se znovu načtou po návratu na kartu, pokud zrovna nic neupravuješ ani neukládáš. Pro čerstvé výsledky můžeš stránku také obnovit.</p></div><div id="scene2" hidden><ol class="steps"><li><h3>Stejný výchozí stav</h3><p>Modří i Zelení začnou se stejnou verzí. Každý tým má vlastní ID.</p></li><li><h3>Modří uloží dříve</h3><p>GitHub přijme změnu Modrých. Původní verze, se kterou pracují Zelení, už není aktuální.</p></li><li><h3>Nové načtení</h3><p>GitHub odmítne přepsání větve. Worker načte stav s Modrými a znovu ověří zápis Zelených.</p></li><li><h3>Oba týmy v cíli</h3><p>Pokud je závod dál otevřený a údaje platí, uloží se i Zelení. V souhrnu zůstanou oba týmy.</p></li></ol><p class="note">Worker má nejvýše sedm pokusů. Při souběžné editaci stejného běhu odmítne starší verzi a požádá o kontrolu aktuálních dat.</p></div><div id="scene3" hidden><ol class="steps"><li><h3>Přihlášení</h3><p>Po kliknutí na Editovat zadá pořadatel společné heslo. Worker ověří jeho otisk.</p></li><li><h3>Platnost 12 hodin</h3><p>Prohlížeč uloží podepsaný token v dané kartě. Při dalších úpravách ho posílá s požadavkem.</p></li><li><h3>Kontrola verze</h3><p>Worker zkontroluje podpis, platnost, zámek a verzi běhu nebo předchozí hodnotu popisu či obrázku.</p></li><li><h3>Aktualizace</h3><p>Po uložení dostane prohlížeč čerstvé výsledky. Změna jediné návštěvy může změnit body více týmům.</p></li></ol><p class="note">Uzamčení zastaví běžné zápisy a editaci. Přihlášený pořadatel může závod opět otevřít nebo celý smazat. Záznamy kroniky nelze odemknout.</p></div><div id="scene4" hidden><ol class="steps"><li><h3>API neodpovídá</h3><p>Při načítání se prohlížeč nedostane k výsledkům přes Worker.</p></li><li><h3>Náhradní zdroj</h3><p>Zkusí přečíst přímo z GitHubu veřejný soubor index.json. Tento souhrn může být starší.</p></li><li><h3>Jen pro čtení</h3><p>Pokud ani to nejde, zůstanou dostupná dříve načtená data v paměti. Bez nich se zobrazí chyba.</p></li><li><h3>Obnovení provozu</h3><p>Po návratu spojení obnov stránku, zkontroluj existující zápisy a teprve potom ulož případný chybějící běh.</p></li></ol><p class="note">Web nemá frontu pro zápisy bez připojení. Náhradní čtení používá stejnou větev na GitHubu, takže při ztrátě dat pomůže nezávislá záloha.</p></div></div>
+</section>
+<section class="panel"><div><span class="tag">02 &nbsp; Větev results</span><h2>Kde najdu svůj běh?</h2>
+<div class="files">
+<div><code>index.json</code><p>Celý archiv načtený webem. Výsledky se díky souhrnu obejdou bez dotazu na každý tým zvlášť.</p></div>
+<div><code>events/{závod}/event.json</code><p>Název, datum, seznam kontrol, zámek, verze a případný popis či odkaz na fotku.</p></div>
+<div><code>events/{závod}/runs/{běh}.json</code><p>Jeden tým v jednom závodě. Samostatný soubor usnadní kontrolu a obnovu. Při opravě musí souhlasit se souhrnem.</p></div>
+<div><code>events/{závod}/{otisk}.jpg</code><p>Volitelná fotka. Telefon nebo počítač pošle jen výřez 900 × 600 px pro detail i přehled.</p></div>
+</div></div>
+<div class="archive"><h3>Kontrola archivu k 17. 12. 2026</h3>
+<div class="line">Historické závody s výsledky<b>7</b></div>
+<div class="line">Záznamy v kronice<b>5</b></div>
+<div class="line">Otevřený testovací závod<b>1</b></div>
+<hr><div class="line">Týmové zápisy včetně testu<b>53</b></div>
+<div class="line">Návštěvy kontrol včetně testu<b>779</b></div>
+<p class="desc">Všech 13 souborů závodů a 53 souborů týmů souhlasí se souhrnem ve verzi <a href="https://github.com/Benaa/behacek/tree/653a44351513bbfdf4c3179a4ba62554e956e347">653a443</a>.</p>
+<hr><div class="line">Velikost souhrnu vůči limitu<b>2,75 %</b></div><div class="usage"><div></div></div><p class="desc">26 135 z 950 000 bajtů. Hranici určuje kód Workeru pro ukládání souhrnu. Fotky se ukládají zvlášť.</p></div>
+</section>
+<section class="calc"><span class="tag">03 &nbsp; Vyzkoušej si bodování</span><h2>Kolik stojí jedna kontrola?</h2>
+<p>Kontrolu našly tři týmy z dvanácti. Posuň jezdcem a sleduj, jak se změní cena kontroly pro každého nálezce a srážka za pozdní doběh. Ukázka žádné výsledky neukládá.</p>
+<div class="panel"><div>
+<label for="n">Týmů v závodě <output id="on" for="n">12</output></label><input id="n" type="range" min="1" max="40" value="12">
+<label for="k">Kolik týmů kontrolu našlo <output id="ok" for="k">3</output></label><input id="k" type="range" min="1" max="12" value="3">
+<label for="m">Zpoždění v minutách <output id="om" for="m">6</output></label><input id="m" type="range" min="0" max="20" value="6">
+<button id="reset">Vrátit původní příklad</button>
+</div>
+<div class="scores" aria-live="polite">
+<div class="line">Cena kontroly <b id="regular">12 + 1 − 3 = 10</b></div><div class="bar"><span class="price" id="barA" style="width:83.333%"></span></div>
+<div class="line">Našlo týmů <b id="found">3 z 12</b></div><div class="bar"><span id="visits" style="width:25%"></span></div>
+<div class="line">Srážka za celý běh <b id="minus">−8</b></div>
+<p class="desc">Prvních pět minut zpoždění stojí jednu zaokrouhlenou třetinu počtu týmů, nejméně bod. Každá další minuta přidá stejnou srážku. Při včasném doběhu se nic neodečítá.</p>
+</div></div>
+<p class="note">Za celý běh se sečtou ceny nalezených kontrol, odečte se jedna srážka a přičte případný bonus. Starší výsledky mohou mít srážku převzatou přímo z Excelu.</p></section>
+<section><span class="tag">04 &nbsp; Pro pořadatele</span><h2>Jak se o Běháček starat</h2>
+<details open><summary>Co má na starosti pořadatel?</summary><p>Před akcí zkontroluj datum, počet kontrol a odkaz na plakátu. Běžci sami přidají svůj běh bez přihlášení. Opravy, mazání, fotky a popis spravuje přihlášený pořadatel. Po uzávěrce zamkni závod a ulož si samostatnou kopii větve <code>results</code> včetně fotek.</p></details>
+<details><summary>Která data jsou veřejná?</summary><p>Jména, poznámky, návštěvy i fotky jsou dostupné včetně historie GitHubu. Tlačítko pro odhalení výsledků pouze řídí jejich zobrazení. Přihlašovací údaje k úložišti a otisk hesla patří do tajných nastavení Cloudflare. Při změně otisku přestanou stará přihlášení platit.</p></details>
+<details><summary>Jak vrátit omylem smazaný běh?</summary><p>Nejprve si ulož aktuální větev. V historii najdi verzi před smazáním. Obnov jen dotčené údaje v souhrnu, souboru závodu a běhu, aby zůstaly zachované novější zápisy. Publikuj opravu jedním novým commitem a ověř počty i výsledky. Původní Excel neobsahuje pozdější přírůstky.</p></details>
+<details><summary>Jak se aktualizuje samotný web?</summary><p>Web se sestaví přes <code>python build.py</code>. GitHub Pages zveřejní obsah <code>main/docs</code>. Worker se nasazuje zvlášť do Cloudflare. Pro testy slouží <code>node test.cjs</code> a <code>node test-worker.mjs</code>. Samostatný náhled na portu 8765 ukládá jen v prohlížeči. Port 8767 slouží k simulaci včetně serverové logiky.</p></details>
+</section></main>
+<footer><span>Stav projektu k 17. 12. 2026</span><div><a href="https://benaa.github.io/behacek/">Běháček</a><a href="https://github.com/Benaa/behacek/tree/main">Zdrojový kód</a><a href="https://github.com/Benaa/behacek/tree/results">Výsledky</a></div></footer><script>const el=id=>document.getElementById(id)
+const btns=document.querySelectorAll('.controls button')
+for(const button of btns)button.addEventListener('click',()=>{
+  for(const other of btns){
+    other.setAttribute('aria-pressed',String(other===button))
+    el(other.getAttribute('aria-controls')).hidden=other!==button
+  }
+})
+function calculate(){
+  const n=Number(el('n').value),m=Number(el('m').value)
+  const k=Math.min(n,Number(el('k').value))
+  el('k').max=n
+  el('k').value=k
+  for(const id of ['n','k','m'])el('o'+id).textContent=el(id).value
+  el('regular').textContent=n+' + 1 − '+k+' = '+(n+1-k)
+  el('found').textContent=k+' z '+n
+  el('barA').style.width=(n+1-k)/n*100+'%'
+  el('visits').style.width=k/n*100+'%'
+  el('minus').textContent=m?'−'+(Math.max(1,Math.round(n/3))*Math.max(1,m-4)):'0'
+}
+for(const id of ['n','k','m'])el(id).addEventListener('input',calculate)
+el('reset').addEventListener('click',()=>{
+ el('n').value=12
+ el('k').max=12
+ el('k').value=3
+ el('m').value=6
+ calculate()
+})
+calculate()</script></body></html>

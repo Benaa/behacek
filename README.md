@@ -2,6 +2,19 @@
 
 Vybraná varianta je **01 Krajina**. [Veřejný web](https://benaa.github.io/behacek/) používá GitHub Pages a čte [výsledky](https://github.com/Benaa/behacek/tree/results) z oddělené větve. Při prvním importu je všech 11 historických běháčků uzamčeno.
 
+## Architektura v kostce
+
+[Otevřít interaktivní přehled architektury a toku dat](https://benaa.github.io/behacek/architektura.html) · Modelové situace, kalkulačka bodů a postupy pro pořadatele.
+
+```mermaid
+flowchart TD
+    A["GitHub Pages<br/>Webová stránka"] --> B["Mobil nebo počítač<br/>Formuláře a výpočet bodů"]
+    B <-->|Čtení a zápis| C["Cloudflare Worker<br/>Kontrola dat a oprávnění"]
+    C <-->|GitHub API| D["GitHub · results<br/>Uložené výsledky"]
+    D -.->|Fotky a náhradní čtení| B
+    E["Historické sešity Excelu"] -->|Jednorázový import| D
+```
+
 ## Společné zápisy
 
 Cloudflare Worker zpracovává žádosti o zápis. Při ukládání zkontroluje zámek, jméno, platnost kontrol, minuty a verzi upravovaného zápisu. Pokud současně přibude jiný tým, načte novou verzi a zopakuje pouze svou změnu. Při souběžné úpravě téhož výsledku ohlásí konflikt.
@@ -54,13 +67,13 @@ V administraci dole lze přidat běháček, uzamknout jej, opět otevřít nebo 
 
 V režimu editace otevři v průběžných výsledcích **Upravit** u vybraného jména. Dole je **Smazat závodníka**. Po pěti potvrzeních zmizí celý zápis včetně návštěv, zpoždění a poznámky jen z tohoto běháčku. U společného zápisu se smaže celý tým. Body a pořadí ostatních se přepočítají. **Zachovat zápis** vrátí rozpracovaný formulář.
 
-Vše se ukládá do místního úložiště prohlížeče. Soubor otevřený přímo z disku a náhled přes místní server mají oddělené úložiště. Obnovení dat v administraci vymaže místní zkušební zápisy a vrátí ukázková data. Původní Excel se nemění.
+V samostatném místním náhledu se vše ukládá do místního úložiště prohlížeče. Soubor otevřený přímo z disku a náhled přes místní server mají oddělené úložiště. Obnovení dat v administraci vymaže místní zkušební zápisy a vrátí ukázková data. Původní Excel se nemění.
 
 ## Výpočet
 
 Jeden sloupec v Excelu odpovídá jednomu účastníkovi nebo týmu. Při N zápisech a K návštěvách má kontrola hodnotu N + 1 − K pro každého nálezce. Nula minut znamená nulovou penalizaci. Za zpoždění 1 až 5 minut se strhne zaokrouhlená třetina N, nejméně jeden bod. Každá další minuta přidá stejnou srážku. Při rovnosti skóre týmy sdílejí místo.
 
-Frýdlant 31. 12. 2023 pochází ze samostatného sešitu. V tomto ročníku platí cena N − K, kterou určuje pole `scoring` s hodnotou `unvisitedTeams`. Počty návštěv vycházejí z označených kontrol, protože součty v řádku 33 zahrnují i minuty zpoždění. Větev `results` obsahuje vedle původního importu i tento ročník. Při obnově ji nenahrazuj výstupem z původního sešitu.
+Frýdlant 31. 12. 2023 byl doplněn ze samostatného sešitu. Pro všechny závody platí stejná cena kontrol. Návštěvy vycházejí z označených kontrol, původní srážky zůstávají zachované. Při obnově nenahrazuj větev `results` výstupem z původního sešitu.
 
 Import zachovává původní srážky a bonusy, i když se pravidla dříve lišila. Pokud je k dispozici jen srážka, zpoždění v minutách označuje pomlčka. Změna minut přepne daný zápis na nová pravidla. V sešitu je celkem 11 různých běháčků, 6 podrobných a 5 dalších v kronice.
 
