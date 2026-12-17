@@ -29,7 +29,7 @@ const entry = (path, data) => ({
 const raceFile = e => 'events/'+e.id+'/event.json'
 const runFile = (e,r) => 'events/'+e.id+'/runs/'+r.id+'.json'
 
-export function mutation(events, op) {
+function mutation(events, op) {
   check(op && safeId(op.eventId))
   let race = events.find(e => e.id === op.eventId)
   const files = []
