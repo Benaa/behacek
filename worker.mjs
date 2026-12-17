@@ -183,7 +183,7 @@ async function transact(env, operation) {
     if (await github(env,'/git/refs/heads/'+branch,'PATCH',{sha:commit.sha,force:false})) return events
     await new Promise(resolve=>setTimeout(resolve,80+Math.random()*180*(attempt+1)))
   }
-  throw new Problem(409,'Zapisuje víc týmů najednou. Zkus to prosím znovu.')
+  throw new Problem(409,'Zapisuje víc účastníků najednou. Zkus to prosím znovu.')
 }
 async function readOperation(req) {
   check(req.headers.get('content-type')?.split(';')[0]==='application/json' && req.body)

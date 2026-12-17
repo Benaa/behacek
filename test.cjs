@@ -4,6 +4,10 @@ const vm=require('node:vm');
 const source=['data.js','art.js','app.js'].map(file=>fs.readFileSync(file,'utf8')).join('\n');
 const ctx={URL,structuredClone,localStorage:{getItem:()=>null},assert};
 vm.runInNewContext(source+`
+for(const [n,label] of [[0,'0 účastníků'],[1,'1 účastník'],[2,'2 účastníci'],[4,'4 účastníci'],[5,'5 účastníků'],[14,'14 účastníků']]){
+ assert.equal(count({runs:Array(n)}),label);
+}
+assert.ok(detail(events[1]).includes('<th>Účastník</th>'));
 const reference=[
  [15,50,89,66,40,101,78,59,100,-205,122,126,106,118],
  [99,68,86,44,54,83,79,84,99,57,113],

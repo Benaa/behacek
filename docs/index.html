@@ -534,7 +534,7 @@ const isEditing=e=>Boolean(!readOnly&&e&&!e.locked&&editingId===e.id);
 const dateText=e=>e.date.split('-').reverse().map(Number).join('. '); 
 const longDate=e=>new Date(e.date+'T12:00:00').toLocaleDateString('cs-CZ',{day:'numeric',month:'long',year:'numeric'});
 const plural=(n,one,few,many)=>n+' '+(n===1?one:n>=2&&n<=4?few:many);
-const count=e=>plural(e.runs.length,'tým','týmy','týmů');
+const count=e=>plural(e.runs.length,'účastník','účastníci','účastníků');
 const controls=e=>plural(e.controls.length,'kontrola','kontroly','kontrol');
 const active=()=>events.find(e=>!e.locked);
 const icons={
@@ -745,7 +745,7 @@ function detail(e){
  !rows.length?'<p class="empty">Zatím tu není žádný zapsaný běh.</p>':
  !show?button(icon('eye',21)+'Zobrazit průběžné výsledky','show-results','secondary reveal','aria-expanded="false"'):`
  <div class="top"><h2>${e.locked?'Výsledky':'Průběžné výsledky'}</h2>${button('Kontroly'+icon('down',15),'jump')}</div>
- <div class="scroll standings"><table class="ranking"><thead><tr><th>#</th><th>Jméno nebo tým</th><th>Kontroly</th><th>Body</th><th>Zpoždění</th><th>Penalizace</th>${extra?'<th>Bonus</th>':''}<th>Skóre</th><th>Poznámka</th>${editing?'<th>Úpravy</th>':''}</tr></thead>
+ <div class="scroll standings"><table class="ranking"><thead><tr><th>#</th><th>Účastník</th><th>Kontroly</th><th>Body</th><th>Zpoždění</th><th>Penalizace</th>${extra?'<th>Bonus</th>':''}<th>Skóre</th><th>Poznámka</th>${editing?'<th>Úpravy</th>':''}</tr></thead>
  <tbody>${rows.map(r=>`<tr class="${r.rank===1?'leader':''}"><td class="position">${r.rank}.</td><th scope="row">${h(r.name)}</th><td data-label="Kontroly">${r.hit.length}</td><td data-label="Body">${r.gross}</td><td data-label="Zpoždění">${r.minutes==null?'—':r.minutes+' min'}</td><td data-label="Penalizace">${r.minus?'−'+r.minus:'0'}</td>${extra?`<td data-label="Bonus">${r.bonus||0}</td>`:''}<td class="total"><strong>${r.total}</strong></td><td class="note">${resultNote(r)}</td>${!editing?'':`<td class="modify">${button(icon('edit',15)+'Upravit','edit','plain','data-index="'+r.i+'"')}</td>`}</tr>`).join('')}</tbody></table></div>
  ${hasFixed?'<p class="fine">U původních zápisů z Excelu zůstává původní bodová srážka. Pomlčka znamená neznámé zpoždění.</p>':''}
  <section class="board${projecting?' projected':''}" aria-label="Kontroly">
@@ -1110,11 +1110,11 @@ function showReceipt(){
 }
 function rules(){
  dialog('Jak se počítají body',`<article><h3>Čím vzácnější, tím cennější</h3>
- <p>Každý samostatný běžec nebo tým má jeden zápis. Body dostanou jen ti, kteří kontrolu našli.</p>
- <p>Cena kontroly je počet zápisů + 1 − počet týmů, které ji našly. Při 14 týmech má osamělý nález cenu <b>14 bodů</b>. Když kontrolu najde všech 14 týmů, každý získá <b>1 bod</b>.</p>
- <h3>Pozdní doběh</h3><p>Za prvních 1 až 5 minut dohromady se odečte třetina počtu týmů, zaokrouhlená na celé body, nejméně jeden bod. Každá další minuta stojí stejně.</p>
- <table><thead><tr><th>Týmů</th><th>Včas</th><th>1–5 min</th><th>6 min</th><th>10 min</th></tr></thead><tbody>${[3,8,14,20].map(n=>`<tr><th>${n}</th>${[0,5,6,10].map(m=>`<td>${-penalty(n,m)}</td>`).join('')}</tr>`).join('')}</tbody></table>
- <p>Skóre je součet získaných bodů po odečtení penalizace. Týmy se stejným skóre sdílejí pořadí.</p><p class="fine">U starších běhů zachováváme zapsané srážky a bonusy z Excelu.</p></article>`)
+ <p>Každý účastník má jeden zápis. Pokud běžíte společně a zapisujete jeden výsledek, počítáte se jako jeden účastník. Body dostanou jen ti, kteří kontrolu našli.</p>
+ <p>Cena kontroly je počet účastníků + 1 − počet účastníků, kteří ji našli. Při 14 účastnících má osamělý nález cenu <b>14 bodů</b>. Když kontrolu najde všech 14 účastníků, každý získá <b>1 bod</b>.</p>
+ <h3>Pozdní doběh</h3><p>Za prvních 1 až 5 minut dohromady se odečte třetina počtu účastníků, zaokrouhlená na celé body, nejméně jeden bod. Každá další minuta stojí stejně.</p>
+ <table><thead><tr><th>Účastníků</th><th>Včas</th><th>1–5 min</th><th>6 min</th><th>10 min</th></tr></thead><tbody>${[3,8,14,20].map(n=>`<tr><th>${n}</th>${[0,5,6,10].map(m=>`<td>${-penalty(n,m)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+ <p>Skóre je součet získaných bodů po odečtení penalizace. Účastníci se stejným skóre sdílejí pořadí.</p><p class="fine">U starších běhů zachováváme zapsané srážky a bonusy z Excelu.</p></article>`)
 }
 // A separate dialog keeps a pending form or photo intact if the session expires.
 function signIn(){
@@ -1226,9 +1226,9 @@ function askDeleteRunner(e,run){
  if(!run||!isEditing(e)||!e.runs.includes(run))return;
  const editor=Array.from(modal.children),scroll=modal.scrollTop;
  confirmDeletion({
-  questions:runnerQuestions,title:'Smazat závodníka?',
+  questions:runnerQuestions,title:'Smazat účastníka?',
   target:`<b>${h(run.name)}</b><br><small>${h(e.name)} · ${dateText(e)}</small>`,
-  keep:'Zachovat zápis',proceed:'Ano, smazat',remove:'Ano, smazat závodníka',
+  keep:'Zachovat zápis',proceed:'Ano, smazat',remove:'Ano, smazat účastníka',
   onKeep(){
    modal.replaceChildren(...editor);
    modal.scrollTop=scroll;
@@ -1257,14 +1257,14 @@ function runForm(e,i){
  const run=e.runs[i],options=events.filter(a=>!a.locked);
  dialog(run?'Upravit běh':'Zapsat můj běh',`<form id="run" data-id="${e.id}" data-index="${run?i:''}">
  ${!run&&options.length>1?`<label>Běháček<select name="race">${options.map(a=>`<option value="${a.id}" ${a.id===e.id?'selected':''}>${h(a.name)} · ${dateText(a)}</option>`).join('')}</select></label>`:`<div class="selected">${h(e.name)} · ${dateText(e)}</div>`}
- <label>Jméno nebo tým<input required maxlength="80" name="name" pattern=".*\\S.*" value="${h(run?.name)}" placeholder="Jméno nebo přezdívka" ${matchMedia('(max-width: 600px)').matches?'':'autofocus'}></label>
+ <label>Jméno účastníka<input required maxlength="80" name="name" pattern=".*\\S.*" value="${h(run?.name)}" placeholder="Jméno nebo přezdívka" ${matchMedia('(max-width: 600px)').matches?'':'autofocus'}></label>
  <fieldset><legend>Nalezené kontroly <small id="found"></small></legend><div class="checks">${e.controls.map(k=>`<label><input type="checkbox" name="hit" value="${k}" ${run?.hit.includes(k)?'checked':''}><span>${k}</span></label>`).join('')}</div></fieldset>
  <label>Zpoždění v minutách<input type="number" inputmode="numeric" min="0" max="99999" name="minutes" value="${run?h(run.minutes):0}" ${run&&run.minutes===null?'placeholder="Neznámé"':'required'}></label>
  ${run?.fixed!=null?`<p class="fine">Původní srážka je ${run.fixed} b. Změnou minut ji přepočítáš podle aktuálních pravidel.</p>`:''}
  <label>Poznámka (nepovinná)<textarea name="note" rows="2" maxlength="700">${h(run?.note)}</textarea></label>
  ${online?'<p class="fine">Jméno i poznámka budou veřejné a zůstanou v historii GitHubu i po smazání. Klidně použij přezdívku.</p>':''}
  ${submit(run?'Uložit změny':'Uložit běh')}
- ${run?button(icon('trash',16)+'Smazat závodníka','delete-run','remove deleteRunner'):''}</form>`)
+ ${run?button(icon('trash',16)+'Smazat účastníka','delete-run','remove deleteRunner'):''}</form>`)
  if(run)modal.querySelector('[data-act=delete-run]').onclick=()=>askDeleteRunner(e,run);
  updateFound();
 }

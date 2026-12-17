@@ -19,7 +19,7 @@ const isEditing=e=>Boolean(!readOnly&&e&&!e.locked&&editingId===e.id);
 const dateText=e=>e.date.split('-').reverse().map(Number).join('. '); 
 const longDate=e=>new Date(e.date+'T12:00:00').toLocaleDateString('cs-CZ',{day:'numeric',month:'long',year:'numeric'});
 const plural=(n,one,few,many)=>n+' '+(n===1?one:n>=2&&n<=4?few:many);
-const count=e=>plural(e.runs.length,'tým','týmy','týmů');
+const count=e=>plural(e.runs.length,'účastník','účastníci','účastníků');
 const controls=e=>plural(e.controls.length,'kontrola','kontroly','kontrol');
 const active=()=>events.find(e=>!e.locked);
 const icons={
@@ -230,7 +230,7 @@ function detail(e){
  !rows.length?'<p class="empty">Zatím tu není žádný zapsaný běh.</p>':
  !show?button(icon('eye',21)+'Zobrazit průběžné výsledky','show-results','secondary reveal','aria-expanded="false"'):`
  <div class="top"><h2>${e.locked?'Výsledky':'Průběžné výsledky'}</h2>${button('Kontroly'+icon('down',15),'jump')}</div>
- <div class="scroll standings"><table class="ranking"><thead><tr><th>#</th><th>Jméno nebo tým</th><th>Kontroly</th><th>Body</th><th>Zpoždění</th><th>Penalizace</th>${extra?'<th>Bonus</th>':''}<th>Skóre</th><th>Poznámka</th>${editing?'<th>Úpravy</th>':''}</tr></thead>
+ <div class="scroll standings"><table class="ranking"><thead><tr><th>#</th><th>Účastník</th><th>Kontroly</th><th>Body</th><th>Zpoždění</th><th>Penalizace</th>${extra?'<th>Bonus</th>':''}<th>Skóre</th><th>Poznámka</th>${editing?'<th>Úpravy</th>':''}</tr></thead>
  <tbody>${rows.map(r=>`<tr class="${r.rank===1?'leader':''}"><td class="position">${r.rank}.</td><th scope="row">${h(r.name)}</th><td data-label="Kontroly">${r.hit.length}</td><td data-label="Body">${r.gross}</td><td data-label="Zpoždění">${r.minutes==null?'—':r.minutes+' min'}</td><td data-label="Penalizace">${r.minus?'−'+r.minus:'0'}</td>${extra?`<td data-label="Bonus">${r.bonus||0}</td>`:''}<td class="total"><strong>${r.total}</strong></td><td class="note">${resultNote(r)}</td>${!editing?'':`<td class="modify">${button(icon('edit',15)+'Upravit','edit','plain','data-index="'+r.i+'"')}</td>`}</tr>`).join('')}</tbody></table></div>
  ${hasFixed?'<p class="fine">U původních zápisů z Excelu zůstává původní bodová srážka. Pomlčka znamená neznámé zpoždění.</p>':''}
  <section class="board${projecting?' projected':''}" aria-label="Kontroly">

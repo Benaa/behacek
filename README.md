@@ -17,9 +17,9 @@ flowchart TD
 
 ## Společné zápisy
 
-Cloudflare Worker zpracovává žádosti o zápis. Při ukládání zkontroluje zámek, jméno, platnost kontrol, minuty a verzi upravovaného zápisu. Pokud současně přibude jiný tým, načte novou verzi a zopakuje pouze svou změnu. Při souběžné úpravě téhož výsledku ohlásí konflikt.
+Cloudflare Worker zpracovává žádosti o zápis. Při ukládání zkontroluje zámek, jméno, platnost kontrol, minuty a verzi upravovaného zápisu. Pokud současně přibude jiný účastník, načte novou verzi a zopakuje pouze svou změnu. Při souběžné úpravě téhož výsledku ohlásí konflikt.
 
-Každý tým má ve větvi `results` samostatný soubor `events/<id>/runs/<id>.json`. Společně s ním se aktualizuje `event.json` a souhrnný `index.json` v jediném commitu. Worker čte souhrn, proto při ruční opravě musí všechny tři části souhlasit. Při obnově staršího stavu vrať příslušný commit jako celek.
+Každý účastník má ve větvi `results` samostatný soubor `events/<id>/runs/<id>.json`. Společně s ním se aktualizuje `event.json` a souhrnný `index.json` v jediném commitu. Worker čte souhrn, proto při ruční opravě musí všechny tři části souhlasit. Při obnově staršího stavu vrať příslušný commit jako celek.
 
 Čtení a přidání nového běhu do otevřeného závodu je veřejné. **Administrace** a **Editovat** vyžadují společné heslo pořadatelů. Worker ověřuje každou chráněnou změnu. Přihlášení platí 12 hodin od přihlášení. V rámci karty přežije obnovení stránky díky dočasnému podepsanému tokenu v sessionStorage. Heslo aplikace neukládá. Pro odhlášení zvol **Administrace → Odhlásit se**. Pět otázek při mazání chrání před omylem. Jména a poznámky jsou veřejné i v historii GitHubu. Bez připojeného Workeru se zobrazí archiv pouze pro čtení.
 
@@ -55,29 +55,29 @@ U otevřeného běháčku se výsledky i tabulka kontrol ukážou až po kliknut
 
 Hlavní způsob zápisu je z mobilu. Na telefonu se formulář otevře přes celou obrazovku a kontroly jsou v řadách po pěti. Při dalších úpravách ověřit zápis také na šířkách 320 a 360 px.
 
-V tabulce kontrol ukazuje oranžový pruh cenu a zelený počet týmů, které kontrolu našly. Plný zelený pruh znamená všechny týmy. Pro cenu se jako maximum používá počet týmů, případně o bod více, když některou kontrolu nenašel nikdo.
+V tabulce kontrol ukazuje oranžový pruh cenu a zelený počet účastníků, kteří kontrolu našli. Plný zelený pruh znamená všechny účastníky. Pro cenu se jako maximum používá počet účastníků, případně o bod více, když některou kontrolu nenašel nikdo.
 
 Dlouhá poznámka ve výsledcích se zobrazí na jednom řádku s výpustkou. Kliknutím nebo klepnutím na její buňku rozbalíš celý text a dalším ji sbalíš. Funguje i klávesou Enter nebo mezerníkem. Rozbalení nic nemění v uložených výsledcích.
 
-Klepnutím na záhlaví seřadíš kontroly podle čísla, ceny, počtu nálezů nebo výsledku vybraného týmu. Dalším klepnutím obrátíš směr. Volba se pamatuje zvlášť pro každý běháček v tomto prohlížeči a nemění pořadí ve výsledcích. Tlačítko **Editovat** je dole vedle **Administrace**.
+Klepnutím na záhlaví seřadíš kontroly podle čísla, ceny, počtu nálezů nebo výsledku vybraného účastníka. Dalším klepnutím obrátíš směr. Volba se pamatuje zvlášť pro každý běháček v tomto prohlížeči a nemění pořadí ve výsledcích. Tlačítko **Editovat** je dole vedle **Administrace**.
 
 Při posunu do strany zůstávají číslo, cena a počet nálezů na místě. V režimu **Editovat** mění posuvník **Šířka sloupců** všechny sloupce běžců najednou. **Přizpůsobit** rozloží sloupce do dostupné šířky. Nastavení se pamatuje pro daný běháček v tomto prohlížeči.
 
-Tlačítko **Promítat** zobrazí jen tabulku kontrol v celém okně. Funguje i pro zamčené závody. Šířka se při spuštění přizpůsobí oknu, výška řádků velikosti plátna. Pokud je týmů nebo kontrol příliš mnoho, tabulku lze dál posouvat. Při promítání se šířka mění jen dočasně. Tlačítko **Zpět** nebo klávesa Esc obnoví předchozí zobrazení. Pro bezpečné promítání bez úprav nejdřív ukonči editaci tlačítkem Hotovo.
+Tlačítko **Promítat** zobrazí jen tabulku kontrol v celém okně. Funguje i pro zamčené závody. Šířka se při spuštění přizpůsobí oknu, výška řádků velikosti plátna. Pokud je účastníků nebo kontrol příliš mnoho, tabulku lze dál posouvat. Při promítání se šířka mění jen dočasně. Tlačítko **Zpět** nebo klávesa Esc obnoví předchozí zobrazení. Pro bezpečné promítání bez úprav nejdřív ukonči editaci tlačítkem Hotovo.
 
 Frýdlant z 1. ledna 2026 je pro zkoušení otevřený. Tabulka kontrol se otevírá jen pro čtení. Po kliknutí na **Editovat** se změny návštěv ukládají okamžitě. Tlačítkem **Hotovo** úpravy ukončíš. U zamčeného běháčku nelze změny zapnout.
 
-Po zapnutí **Editovat** v patičce lze doplnit popis a odkazy pod počty týmů a kontrol i před prvním doběhem. Popis se ukládá průběžně. Při prohlížení zůstává viditelný uložený text. Nový běh lze zapsat bez zapínání úprav.
+Po zapnutí **Editovat** v patičce lze doplnit popis a odkazy pod počty účastníků a kontrol i před prvním doběhem. Popis se ukládá průběžně. Při prohlížení zůstává viditelný uložený text. Nový běh lze zapsat bez zapínání úprav.
 
 V administraci dole lze přidat běháček, uzamknout jej, opět otevřít nebo smazat. Před smazáním včetně všech výsledků se zobrazuje pět otázek. Na každé lze akci zrušit. Pět položek s pouhým záznamem v kronice nemá seznam kontrol a zůstává uzavřených.
 
-V režimu editace otevři v průběžných výsledcích **Upravit** u vybraného jména. Dole je **Smazat závodníka**. Po pěti potvrzeních zmizí celý zápis včetně návštěv, zpoždění a poznámky jen z tohoto běháčku. U společného zápisu se smaže celý tým. Body a pořadí ostatních se přepočítají. **Zachovat zápis** vrátí rozpracovaný formulář.
+V režimu editace otevři v průběžných výsledcích **Upravit** u vybraného jména. Dole je **Smazat účastníka**. Po pěti potvrzeních zmizí celý zápis včetně návštěv, zpoždění a poznámky jen z tohoto běháčku. Při společném zápisu se odstraní výsledek všech, kdo běželi spolu. Body a pořadí ostatních se přepočítají. **Zachovat zápis** vrátí rozpracovaný formulář.
 
 V samostatném místním náhledu se vše ukládá do místního úložiště prohlížeče. Soubor otevřený přímo z disku a náhled přes místní server mají oddělené úložiště. Obnovení dat v administraci vymaže místní zkušební zápisy a vrátí ukázková data. Původní Excel se nemění.
 
 ## Výpočet
 
-Jeden sloupec v Excelu odpovídá jednomu účastníkovi nebo týmu. Při N zápisech a K návštěvách má kontrola hodnotu N + 1 − K pro každého nálezce. Nula minut znamená nulovou penalizaci. Za zpoždění 1 až 5 minut se strhne zaokrouhlená třetina N, nejméně jeden bod. Každá další minuta přidá stejnou srážku. Při rovnosti skóre týmy sdílejí místo.
+Jeden sloupec v Excelu odpovídá jednomu účastníkovi. Při N zápisech a K návštěvách má kontrola hodnotu N + 1 − K pro každého nálezce. Nula minut znamená nulovou penalizaci. Za zpoždění 1 až 5 minut se strhne zaokrouhlená třetina N, nejméně jeden bod. Každá další minuta přidá stejnou srážku. Při rovnosti skóre účastníci sdílejí místo.
 
 Frýdlant 31. 12. 2023 byl doplněn ze samostatného sešitu. Pro všechny závody platí stejná cena kontrol. Návštěvy vycházejí z označených kontrol, původní srážky zůstávají zachované. Při obnově nenahrazuj větev `results` výstupem z původního sešitu.
 
