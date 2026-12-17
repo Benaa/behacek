@@ -3,7 +3,7 @@
   "name": "Test běháček",
   "date": "2026-12-17",
   "locked": false,
-  "revision": 6,
+  "revision": 7,
   "controls": [
     1,
     2,
@@ -33,5 +33,6 @@
     26,
     27,
     28
-  ]
+  ],
+  "description": "Test, může se cokoliv měnit, mazat apod."
 }
