@@ -59,6 +59,10 @@ V tabulce kontrol ukazuje oranžový pruh cenu a zelený počet týmů, které k
 
 Klepnutím na záhlaví seřadíš kontroly podle čísla, ceny, počtu nálezů nebo výsledku vybraného týmu. Dalším klepnutím obrátíš směr. Volba se pamatuje zvlášť pro každý běháček v tomto prohlížeči a nemění pořadí ve výsledcích. Tlačítko **Editovat** je dole vedle **Administrace**.
 
+Při posunu do strany zůstávají číslo, cena a počet nálezů na místě. V režimu **Editovat** mění posuvník **Šířka sloupců** všechny sloupce běžců najednou. **Přizpůsobit** rozloží sloupce do dostupné šířky. Nastavení se pamatuje pro daný běháček v tomto prohlížeči.
+
+Tlačítko **Promítat** zobrazí jen tabulku kontrol v celém okně. Funguje i pro zamčené závody. Šířka se při spuštění přizpůsobí oknu, výška řádků velikosti plátna. Pokud je týmů nebo kontrol příliš mnoho, tabulku lze dál posouvat. Při promítání se šířka mění jen dočasně. Tlačítko **Zpět** nebo klávesa Esc obnoví předchozí zobrazení. Pro bezpečné promítání bez úprav nejdřív ukonči editaci tlačítkem Hotovo.
+
 Frýdlant z 1. ledna 2026 je pro zkoušení otevřený. Tabulka kontrol se otevírá jen pro čtení. Po kliknutí na **Editovat** se změny návštěv ukládají okamžitě. Tlačítkem **Hotovo** úpravy ukončíš. U zamčeného běháčku nelze změny zapnout.
 
 Po zapnutí **Editovat** v patičce lze doplnit popis a odkazy pod počty týmů a kontrol i před prvním doběhem. Popis se ukládá průběžně. Při prohlížení zůstává viditelný uložený text. Nový běh lze zapsat bez zapínání úprav.

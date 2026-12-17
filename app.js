@@ -23,6 +23,7 @@ const count=e=>plural(e.runs.length,'tým','týmy','týmů');
 const controls=e=>plural(e.controls.length,'kontrola','kontroly','kontrol');
 const active=()=>events.find(e=>!e.locked);
 const icons={
+ expand:'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5',
  camera:'M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1ZM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
  eye:'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
  qr:'M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM6 6h.01M18 6h.01M6 18h.01M12 3v2m0 4v3H8m-5 0h1m8 3v3h3v3m-3 0h.01M15 15h3v-3h3m0 4v2h-3v3h3',
@@ -166,7 +167,48 @@ function confirmation(e){
  <p><strong>${h(r.name)}</strong> · ${r.hit.length} z ${e.controls.length} kontrol · ${delay}</p></div>
  ${button('Zapsat další běh','add','another','data-id="'+e.id+'"')}</section>`;
 }
+// View settings are local to this browser. Projection starts fitted on each entry.
+let projection=null;
+const columnCache=new Map();
+const columnKey=id=>key+'-columns-'+id;
+function columnWidth(id){
+ if(projection?.id===id)return projection.width;
+ if(columnCache.has(id))return columnCache.get(id);
+ let value;
+ try{value=JSON.parse(localStorage.getItem(columnKey(id)))}catch{}
+ return value==='fit'||(Number.isInteger(value)&&value>=44&&value<=200)?value:null;
+}
+function columnControls(width){
+ return `<div class="columnControls">
+ <label for="columnWidth">Šířka sloupců</label>
+ <input id="columnWidth" type="range" min="44" max="200" value="${typeof width==='number'?width:104}">
+ <output for="columnWidth" id="columnSize"></output>
+ ${button('Přizpůsobit','fit-columns','secondary','aria-pressed="'+(width==='fit')+'"')}
+ </div>`;
+}
+function setColumnWidth(width){
+ if(projection)projection.width=width;
+ else{
+  columnCache.set(event.id,width);
+  try{localStorage.setItem(columnKey(event.id),JSON.stringify(width))}catch{}
+ }
+ const grid=$('.matrix');
+ grid.style.setProperty('--runner',width==='fit'?'44px':width+'px');
+ grid.classList.toggle('manual',width!=='fit');
+ $('[data-act=fit-columns]').setAttribute('aria-pressed',String(width==='fit'));
+ if(width==='fit')grid.scrollLeft=0;
+ measureColumns();
+}
+function measureColumns(){
+ const slider=$('#columnWidth'),head=$('.matrix thead th:nth-child(4)');
+ if(!head||!slider)return;
+ const size=Math.round(head.getBoundingClientRect().width);
+ slider.value=size;
+ $('#columnSize').textContent=size+' px';
+}
 function detail(e){
+ const projecting=projection?.id===e.id;
+ const width=columnWidth(e.id);
  const editing=isEditing(e);
  const saved=confirmation(e);
  const show=e.locked||shownResults===e.id;
@@ -186,15 +228,22 @@ function detail(e){
  <div class="scroll standings"><table class="ranking"><thead><tr><th>#</th><th>Jméno nebo tým</th><th>Kontroly</th><th>Body</th><th>Zpoždění</th><th>Penalizace</th>${extra?'<th>Bonus</th>':''}<th>Skóre</th><th>Poznámka</th>${editing?'<th>Úpravy</th>':''}</tr></thead>
  <tbody>${rows.map(r=>`<tr class="${r.rank===1?'leader':''}"><td class="position">${r.rank}.</td><th scope="row">${h(r.name)}</th><td data-label="Kontroly">${r.hit.length}</td><td data-label="Body">${r.gross}</td><td data-label="Zpoždění">${r.minutes==null?'—':r.minutes+' min'}</td><td data-label="Penalizace">${r.minus?'−'+r.minus:'0'}</td>${extra?`<td data-label="Bonus">${r.bonus||0}</td>`:''}<td class="total"><strong>${r.total}</strong></td><td class="note">${h(r.note)}</td>${!editing?'':`<td class="modify">${button(icon('edit',15)+'Upravit','edit','plain','data-index="'+r.i+'"')}</td>`}</tr>`).join('')}</tbody></table></div>
  ${hasFixed?'<p class="fine">U původních zápisů z Excelu zůstává původní bodová srážka. Pomlčka znamená neznámé zpoždění.</p>':''}
- <div class="listTitle controlBar"><h2>Kontroly</h2><div class="controlTools">
- <div class="filters">${button('Body','points','tab','aria-pressed="'+(mode==='points')+'"')}${button('Návštěvy','visits','tab','aria-pressed="'+(mode==='visits')+'"')}</div></div>
+ <section class="board${projecting?' projected':''}" aria-label="Kontroly">
+ <div class="listTitle controlBar"><h2>${projecting?h(e.name)+' · '+dateText(e):'Kontroly'}</h2>
+ ${editing||projecting?columnControls(width):''}
+ ${editing&&projecting?'<small class="editHint">Úpravy zapnuté</small>':''}
+ <div class="controlTools">
+ <div class="filters">${button('Body','points','tab','aria-pressed="'+(mode==='points')+'"')}${button('Návštěvy','visits','tab','aria-pressed="'+(mode==='visits')+'"')}</div>
+ ${button(icon(projecting?'close':'expand',17)+(projecting?'Zpět':'Promítat'),'project','secondary project','aria-pressed="'+projecting+'"')}
  </div>
- ${editing?`<p class="fine editHint">Úpravy se ukládají hned. ${button('Přejít na popis běháčku','jump-description')}</p>`:e.locked?'<p class="fine">Běháček je uzamčený.</p>':''}
- <div class="scroll matrix"><table><thead><tr>${sortHeading(order,'number','Č.')}${sortHeading(order,'price','Cena')}${sortHeading(order,'visits','Našlo')}${entries.map(r=>sortHeading(order,'team:'+r.name,r.name)).join('')}</tr></thead>
+ </div>
+ ${editing&&!projecting?`<p class="fine editHint">Úpravy se ukládají hned. ${button('Přejít na popis běháčku','jump-description')}</p>`:e.locked?'<p class="fine">Běháček je uzamčený.</p>':''}
+ <div class="scroll matrix${typeof width==='number'?' manual':''}" style="--teams:${rows.length};--rows:${ordered.length};--runner:${width==='fit'?44:width||104}px" tabindex="0" role="region" aria-label="Tabulka kontrol">
+ <table><colgroup><col class="numberCol"><col class="statCol" span="2"><col span="${rows.length}"></colgroup><thead><tr>${sortHeading(order,'number','Č.')}${sortHeading(order,'price','Cena')}${sortHeading(order,'visits','Našlo')}${entries.map(r=>sortHeading(order,'team:'+r.name,r.name)).join('')}</tr></thead>
  <tbody>${ordered.map(k=>`<tr><th scope="row">${k}</th>${dataBar('price',values[k],priceMax)}${dataBar('visits',rows.length+1-values[k],rows.length)}${entries.map(r=>{
  const hit=r.hit.includes(k),value=hit?(mode==='points'?values[k]:'✓'):'·';
  return `<td class="${hit?'hit':''}">${!editing?value:button(value,'toggle','cell',`data-index="${r.i}" data-k="${k}" aria-label="${h(r.name)}, kontrola ${k}" aria-pressed="${hit}"`)}</td>`
- }).join('')}</tr>`).join('')}</tbody></table></div>`}</main>${footer(e)}`
+ }).join('')}</tr>`).join('')}</tbody></table></div></section>`}</main>${footer(e)}`
 }
 function render(){
  if(online&&['loading','error'].includes(loadState)){
@@ -203,9 +252,11 @@ function render(){
  }
  const [,id]=location.hash.slice(1).split('/');
  event=events.find(e=>e.id===id);
+ if(projection&&(!event||projection.id!==id||!event.runs.length||(!event.locked&&shownResults!==id)))projection=null;
  document.body.className='v'+view+(event?' inside':'');
  document.title=event?event.name+' · Běháček':'Běháček';
  $('#app').innerHTML=(loadState==='fallback'?'<p class="empty">Spojení se zápisem se nezdařilo. Zobrazené výsledky mohou být starší. '+button('Zkusit znovu','reload','secondary')+'</p>':'')+(event?detail(event):home());
+ watchColumns();
 
 }
 

@@ -1,4 +1,31 @@
 const modal=$('dialog');
+const columnObserver=new ResizeObserver(measureColumns);
+function watchColumns(){
+ columnObserver.disconnect();
+ const head=$('.matrix thead th:nth-child(4)');
+ if(head&&$('#columnWidth')){
+  columnObserver.observe(head);
+  measureColumns();
+ }
+}
+function toggleProjection(){
+ const grid=$('.matrix');
+ if(!grid||!event||pending)return;
+ const back=projection;
+ projection=back?null:{id:event.id,width:'fit',page:window.scrollY,x:grid.scrollLeft,y:grid.scrollTop};
+ render();
+ if(back){
+  window.scrollTo(0,back.page);
+  $('.matrix').scrollTo(back.x,back.y);
+ }
+ $('[data-act=project]').focus({preventScroll:true});
+}
+document.addEventListener('keydown',ev=>{
+ if(ev.key==='Escape'&&projection&&!modal.open&&!pending){
+  ev.preventDefault();
+  toggleProjection();
+ }
+});
 function dialog(title,content){
  modal.innerHTML=`<div class="modalhead"><h2 id="modalTitle">${title}</h2>${button(icon('close',22),'close','close','aria-label="Zavřít"')}</div>${content}`;
  if(!modal.open)modal.showModal();
@@ -244,6 +271,10 @@ modal.addEventListener('submit',async ev=>{
  refresh('Změny jsou uložené.',e.id,existing?null:run);
 });
 document.addEventListener('input',ev=>{
+ if(ev.target.id==='columnWidth'){
+  if(!pending&&(projection||isEditing(event)))setColumnWidth(ev.target.valueAsNumber);
+  return;
+ }
  if(ev.target.id!=='description'||!isEditing(event))return;
  if(online){
   $('#descriptionStatus').textContent=dirtyDescription()?'Změny popisu uložíš tlačítkem Hotovo.':'Odkazy budou klikací.';
@@ -261,12 +292,17 @@ document.addEventListener('click',async ev=>{
  if(online&&(act==='admin'||act==='edit-controls'&&!isEditing(event))&&!signedIn()){
   if(!await signIn())return;
  }
+ if(act==='fit-columns'){
+  if(projection||isEditing(event))setColumnWidth('fit');
+  return;
+ }
  if(dirtyDescription()&&!['finish-description','edit-controls','jump-description','jump','photo','close'].includes(act)){
   feedback('Nejdřív ulož popis tlačítkem Hotovo.');
   $('#description').focus();return;
  }
  const e=events.find(a=>a.id===id);
  switch(act){
+  case 'project':toggleProjection();break;
   case 'photo':if(isEditing(event))photoEditor(event);break;
   case 'show-results':{
    if(!event||event.locked)return;
@@ -279,7 +315,7 @@ document.addEventListener('click',async ev=>{
   case 'reload':location.reload();break;
   case 'delete':askDelete(e);break;
   case 'rules':rules();break;
-  case 'jump':$('.detail .listTitle').scrollIntoView();break;
+  case 'jump':$('.controlBar').scrollIntoView();break;
   case 'add':runForm(e||active());break;
   case 'edit':runForm(event,Number(index));break;
   case 'close':modal.close();break;
