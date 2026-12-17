@@ -18,11 +18,23 @@ function save(){
 function endEditing(){
  editingId=null;
 }
-function refresh(txt,id){
+function refresh(txt,id,newRun){
  endEditing();save();modal.close();
+ if(newRun){
+  shownResults=null;
+  receipt=storageOK?{eventId:id,run:newRun}:null;
+ }
  if(id&&location.hash!=='#'+view+'/'+id) location.hash=view+'/'+id;
- else render();
+ else {render();if(newRun)showReceipt()}
+ if(newRun&&receipt){toast('');return}
  toast(storageOK?txt:'Změna platí jen do obnovení stránky. Ukládání není dostupné.');
+}
+function showReceipt(){
+ const panel=$('.receipt');
+ if(!panel)return;
+ panel.focus({preventScroll:true});
+ if(panel.getBoundingClientRect().bottom>window.innerHeight)panel.scrollIntoView({block:'center'});
+ else window.scrollTo(0,0);
 }
 function rules(){
  dialog('Jak se počítají body',`<article><h3>Čím vzácnější, tím cennější</h3>
@@ -178,8 +190,9 @@ modal.addEventListener('submit',async ev=>{
  if(online){
   const id=old?.id??(form.dataset.newId??=crypto.randomUUID());
   if(!await sendChange({...run,id,action:existing?'edit':'add',eventId:e.id,revision:old?.revision}))return;
+  run.id=id;
  }else e.runs[i]=run;
- refresh('Běh je uložený.',e.id);
+ refresh('Změny jsou uložené.',e.id,existing?null:run);
 });
 document.addEventListener('input',ev=>{
  if(ev.target.id!=='description'||!isEditing(event))return;
@@ -196,12 +209,21 @@ document.addEventListener('click',async ev=>{
  if(!el)return;
  const {act,id,index,k}=el.dataset;
  if(pending)return;
- if(dirtyDescription()&&!['finish-description','edit-controls','jump-description','jump'].includes(act)){
+ if(dirtyDescription()&&!['finish-description','edit-controls','jump-description','jump','photo','close'].includes(act)){
   feedback('Nejdřív ulož popis tlačítkem Hotovo.');
   $('#description').focus();return;
  }
  const e=events.find(a=>a.id===id);
  switch(act){
+  case 'photo':if(isEditing(event))photoEditor(event);break;
+  case 'show-results':{
+   if(!event||event.locked)return;
+   shownResults=event.id;
+   render();
+   const title=$('.detail .top h2');
+   if(title){title.tabIndex=-1;title.focus({preventScroll:true});title.scrollIntoView({block:'start'})}
+   break;
+  }
   case 'reload':location.reload();break;
   case 'delete':askDelete(e);break;
   case 'rules':rules();break;
@@ -216,6 +238,7 @@ document.addEventListener('click',async ev=>{
    if(online){
     if(!await sendChange({action:'lock',eventId:id,locked:!e.locked,revision:e.revision}))return;
    }else e.locked=!e.locked;
+   shownResults=null;receipt=null;
    endEditing();save();render();admin();toast(events.find(a=>a.id===id).locked?'Zápis uzamčen.':'Zápis otevřen.');break;
   case 'reset':dialog('Obnovit původní data?',`<p>Všechny místní změny a nové běhy se smažou. Původní soubor Excelu zůstane beze změny.</p><div class="actions">${button('Zrušit','admin')}${button('Obnovit data','confirm','primary')}</div>`);break;
   case 'confirm':events=structuredClone(initial);endEditing();location.hash=view;refresh('Původní data obnovena.');break;
@@ -250,7 +273,8 @@ document.addEventListener('click',async ev=>{
    const {scrollLeft,scrollTop}=$('.matrix')||{};
    render();$('.matrix')?.scrollTo(scrollLeft,scrollTop);
    const control=$('[data-act=edit-controls]');
-   window.scrollBy(0,control.getBoundingClientRect().top-before);
+   if(editingId&&!$('.matrix'))$('.eventTitle').scrollIntoView({block:'nearest'});
+   else if(control)window.scrollBy(0,control.getBoundingClientRect().top-before);
    control?.focus({preventScroll:true});
    break;
   }
@@ -279,7 +303,10 @@ document.addEventListener('click',async ev=>{
 });
 window.addEventListener('hashchange',ev=>{
  if(dirtyDescription()&&!confirm('Odejít bez uložení popisu?')){history.replaceState(null,'',ev.oldURL);return}
+ shownResults=null;
+ if(receipt&&location.hash!=='#'+view+'/'+receipt.eventId)receipt=null;
  modal.close();endEditing();mode='points';render();window.scrollTo(0,0);
+ if(receipt)showReceipt();
  if(online)loadResults()
 });
 if(!online)window.addEventListener('storage',e=>{if(e.key===key){endEditing();events=read();modal.close();render();toast('Data se změnila v jiném okně.')}})

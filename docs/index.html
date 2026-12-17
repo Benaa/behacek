@@ -281,6 +281,73 @@ dialog table td,dialog table th{min-width:0;padding:9px}
 }
 .syncInfo:not(:empty){position:sticky;bottom:0;background:#fff2df;padding:12px;border-radius:10px;color:#742600;font-weight:600;z-index:3}
 #app[inert]{cursor:progress;opacity:.7}
+.poster{width:44px;height:44px;justify-content:center;flex:none;border-radius:9px;color:var(--ink)}
+.poster:hover{background:var(--soft)}
+.reveal{min-height:50px;padding:12px 19px;font-size:16px}
+.detail .top h2{scroll-margin-top:20px}
+.receipt{margin-top:24px;padding:20px 24px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;background:var(--pale);border:1px solid #bee2c8;border-radius:var(--radius);color:var(--ink)}
+.receipt:focus,.detail .top h2:focus{outline:none}
+.savedCheck{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--open);color:white}
+.savedCheck .icon{stroke-width:2.6}
+.receipt p{margin-top:5px;overflow-wrap:anywhere}
+.receipt .another{min-height:44px;font-size:14px;color:var(--open);text-decoration:underline;text-underline-offset:3px}
+.headline:has(.receipt) .eventInfo{flex-basis:100%}
+@media(max-width:700px){
+ .receipt{grid-template-columns:auto minmax(0,1fr);padding:16px 16px 6px;gap:4px 12px;align-items:start}
+ .receipt .savedCheck{width:32px;height:32px}
+ .receipt h2{font-size:21px;line-height:32px}
+ .receipt p{font-size:15px;margin-top:3px}
+ .receipt .another{grid-column:2;justify-self:start}
+ .reveal{width:100%;padding-inline:8px;font-size:15px}
+ .footerActions{gap:10px}
+ .footerActions .poster{margin-right:auto}
+ .footerActions [data-act=edit-controls]{margin-right:0}
+}
+@media(max-width:355px){
+ .footerActions{gap:5px}
+ .footerActions button[data-act=edit-controls]{padding-inline:8px}
+}
+.eventTitle{display:grid;grid-template-columns:clamp(180px,19vw,252px) minmax(0,1fr);column-gap:clamp(18px,2.4vw,36px);align-content:center;align-items:center}
+.eventTitle .eyebrow{align-self:end}
+.eventTitle .meta{align-self:start}
+.eventTitle h1{font-size:clamp(38px,4.4vw,64px)}
+.cover,.photoPreview{aspect-ratio:3/2;overflow:hidden;border-radius:var(--radius);background:var(--soft)}
+.cover{grid-row:1/4;grid-column:1;position:relative;width:100%;align-self:center}
+.v1 .thumb:has(.eventPhoto){width:100%;height:auto;aspect-ratio:3/2}
+.cover>svg,.eventPhoto,.photoPreview>svg,.photoPreview canvas{display:block;width:100%;height:100%;object-fit:cover}
+.changeCover span{position:absolute;inset:auto 0 0;background:#092e27e8;color:white;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;min-height:44px}
+.changeCover:hover span{background:var(--ink)}
+.photoEditor{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.photoPreview{width:100%;min-width:0;min-height:0}
+.photoPreview canvas{cursor:grab;touch-action:none}
+.photoPreview canvas:active{cursor:grabbing}
+.photoPreview canvas:focus-visible{outline-offset:-4px}
+.photoZoom{display:flex;align-items:center;gap:12px}
+.photoZoom input{padding:0;accent-color:var(--open);margin:0;min-height:36px}
+.photoEditor .fine{margin:0}
+.photoEditor .choosePhoto,.photoActions button{min-height:46px}
+.resetPhoto{justify-self:start;min-height:40px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.photoActions{display:flex;justify-content:flex-end;gap:12px;border-top:1px solid var(--line);padding-top:16px}
+.photoActions .primary{font-size:16px;padding:12px 18px}
+@media(max-width:960px){
+ .eventTitle{grid-template-columns:154px minmax(0,1fr);column-gap:16px}
+ .eventTitle .eyebrow{gap:8px 12px}
+ .eventTitle h1{font-size:36px}
+ .eventTitle .meta{gap:6px 12px}
+}
+@media(max-width:600px){
+ .eventTitle{grid-template-columns:minmax(0,1fr) clamp(85px,27vw,140px);column-gap:10px}
+ .cover{grid-column:2;grid-row:2/4;border-radius:10px}
+ .eventTitle .eyebrow{grid-column:1/-1;margin-bottom:12px}
+ .eventTitle h1{margin:0 0 8px;font-size:clamp(30px,8.5vw,39px)}
+ .eventTitle .meta{font-size:13px;gap:5px 10px}
+ .eventTitle .meta span{gap:4px}
+ .eventTitle:has(.changeCover){grid-template-columns:minmax(0,1fr)}
+ .changeCover{grid-row:4;grid-column:1;max-width:330px;margin-top:18px}
+ .photoActions button{font-size:14px;padding-inline:12px}
+ .photoActions .primary{font-size:15px;padding-inline:12px;flex:1}
+ .photoEditor{gap:11px}
+}
 </style>
 </head>
 <body>
@@ -392,6 +459,7 @@ function read(){
 }
 events=read();
 let event,mode='points',editingId=null,toastTimer;
+let shownResults=null,receipt=null;
 const isEditing=e=>Boolean(!readOnly&&e&&!e.locked&&editingId===e.id);
 const dateText=e=>e.date.split('-').reverse().map(Number).join('. '); 
 const longDate=e=>new Date(e.date+'T12:00:00').toLocaleDateString('cs-CZ',{day:'numeric',month:'long',year:'numeric'});
@@ -400,6 +468,9 @@ const count=e=>plural(e.runs.length,'tým','týmy','týmů');
 const controls=e=>plural(e.controls.length,'kontrola','kontroly','kontrol');
 const active=()=>events.find(e=>!e.locked);
 const icons={
+ camera:'M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1ZM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+ eye:'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ qr:'M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM6 6h.01M18 6h.01M6 18h.01M12 3v2m0 4v3H8m-5 0h1m8 3v3h3v3m-3 0h.01M15 15h3v-3h3m0 4v2h-3v3h3',
  trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
  plus:'M12 5v14M5 12h14',right:'M5 12h14m-6-6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',
  arrow:'M9 5l7 7-7 7',down:'M6 9l6 6 6-6',close:'M6 6l12 12M6 18 18 6',
@@ -435,13 +506,31 @@ function footer(e){
  const edit=e&&!e.locked&&!readOnly?button(editing?icon('check',16)+'Hotovo':icon('edit',16)+'Editovat','edit-controls',editing?'editing':'secondary','aria-pressed="'+editing+'"'):'';
  const status=online?(readOnly?'Jen pro čtení':'Veřejné výsledky'):(storageOK?'Změny se ukládají jen v tomto prohlížeči':'Ukládání v prohlížeči není dostupné');
  return `<footer class="wrap"><span>Běháček · ${status}</span>
- <div class="footerActions">${edit}${readOnly?button('Načíst znovu','reload'):button(icon('admin',16)+'Administrace','admin')}</div></footer>`;
+ <div class="footerActions"><a class="poster" href="./behacek-qr.pdf" target="_blank" rel="noopener" aria-label="Plakát s QR kódem k tisku (PDF, A4)" title="Plakát s QR kódem k tisku (PDF, A4)">${icon('qr',22)}</a>${edit}${readOnly?button('Načíst znovu','reload'):button(icon('admin',16)+'Administrace','admin')}</div></footer>`;
 }
 const meta=e=>e.archive?`<span>${icon('cal',16)}Z kroniky</span>`:`<span>${icon('team',16)}${count(e)}</span><span>${icon('flag',16)}${controls(e)}</span>`;
+function illustration(e){
+ const seed=initial.findIndex(a=>a.id===e.id);
+ return landscape(seed<0?e.controls.length:seed,true);
+}
+function eventArt(e){
+ if(!e.photo)return illustration(e);
+ let src;
+ if(!online&&e.photo.startsWith('data:image/jpeg;base64,'))src=e.photo;
+ if(online&&/^[0-9a-f]{40}$/.test(e.photo)){
+  const base=endpoint==='/api'?'/':'https://raw.githubusercontent.com/Benaa/behacek/results/';
+  src=base+'events/'+encodeURIComponent(e.id)+'/'+e.photo+'.jpg';
+ }
+ return src?`<img class="eventPhoto" src="${h(src)}" alt="" loading="lazy" decoding="async" data-event="${h(e.id)}">`:illustration(e);
+}
+function eventCover(e){
+ const art=eventArt(e);
+ if(!isEditing(e))return `<div class="cover">${art}</div>`;
+ return button(art+'<span>'+icon('camera',18)+'Změnit obrázek</span>','photo','cover changeCover');
+}
 function row(e){
  const link='#'+view+'/'+e.id;
- const seed=initial.findIndex(a=>a.id===e.id);
- const img=`<div class="thumb">${landscape(seed<0?e.controls.length:seed,true)}</div>`;
+ const img=`<div class="thumb">${eventArt(e)}</div>`;
  const date=dateText(e);
  return `<a class="row" href="${link}">${img}<div class="title"><h3>${h(e.name)}</h3><time>${date}</time></div><div class="meta">${meta(e)}</div>${badge(e)}${icon('arrow')}</a>`;
 }
@@ -511,8 +600,21 @@ function sortHeading(order,by,label){
  return `<th scope="col" ${active?'aria-sort="'+direction+'"':''}>
  <button class="sortColumn" data-act="sort-column" data-by="${h(by)}"><span>${h(label)}</span><span aria-hidden="true">${arrow}</span></button></th>`;
 }
+function confirmation(e){
+ if(!receipt||receipt.eventId!==e.id||e.locked||readOnly||isEditing(e))return '';
+ const r=e.runs.find(r=>r===receipt.run||(receipt.run.id&&receipt.run.id===r.id));
+ if(!r)return '';
+ const delay=r.minutes?'zpoždění '+r.minutes+' min':'doběh včas';
+ return `<section class="receipt" tabindex="-1" aria-labelledby="savedTitle">
+ <span class="savedCheck">${icon('check',24)}</span>
+ <div role="status"><h2 id="savedTitle">Běh je uložený</h2>
+ <p><strong>${h(r.name)}</strong> · ${r.hit.length} z ${e.controls.length} kontrol · ${delay}</p></div>
+ ${button('Zapsat další běh','add','another','data-id="'+e.id+'"')}</section>`;
+}
 function detail(e){
  const editing=isEditing(e);
+ const saved=confirmation(e);
+ const show=e.locked||shownResults===e.id;
  const {values,rows}=score(e);
  const order=controlOrder(e);
  const ordered=sortControls(e,values,order,mode);
@@ -522,9 +624,10 @@ function detail(e){
  const extra=rows.some(r=>r.bonus);
  const hasFixed=rows.some(r=>r.fixed!=null&&r.fixed>0);
  return `${header()}<main class="wrap detail"><a class="back" href="#${view}">${icon('back')}Všechny běháčky</a>
- <div class="headline"><div class="eventInfo"><div class="eyebrow">${longDate(e)} ${badge(e)}</div><h1>${h(e.name)}</h1><div class="meta">${meta(e)}</div>${description(e)}</div>${e.locked||readOnly?'':add(e)}</div>
+ <div class="headline"><div class="eventInfo"><div class="eventTitle">${eventCover(e)}<div class="eyebrow">${longDate(e)} ${badge(e)}</div><h1>${h(e.name)}</h1><div class="meta">${meta(e)}</div></div>${saved}${description(e)}</div>${e.locked||readOnly||saved?'':add(e)}</div>
  ${e.archive?`<section class="box archive"><h2>Z kroniky</h2><p>Vítěz · ${h(e.winner||'Neuveden')}</p><p>${h(e.note)}</p><small>Rozpis kontrol se nedochoval.</small></section>`:
- !rows.length?'<p class="empty">Zatím tu není žádný zapsaný běh.</p>':`
+ !rows.length?'<p class="empty">Zatím tu není žádný zapsaný běh.</p>':
+ !show?button(icon('eye',21)+'Zobrazit průběžné výsledky','show-results','secondary reveal','aria-expanded="false"'):`
  <div class="top"><h2>${e.locked?'Výsledky':'Průběžné výsledky'}</h2>${button('Kontroly'+icon('down',15),'jump')}</div>
  <div class="scroll standings"><table class="ranking"><thead><tr><th>#</th><th>Jméno nebo tým</th><th>Kontroly</th><th>Body</th><th>Zpoždění</th><th>Penalizace</th>${extra?'<th>Bonus</th>':''}<th>Skóre</th><th>Poznámka</th>${editing?'<th>Úpravy</th>':''}</tr></thead>
  <tbody>${rows.map(r=>`<tr class="${r.rank===1?'leader':''}"><td class="position">${r.rank}.</td><th scope="row">${h(r.name)}</th><td data-label="Kontroly">${r.hit.length}</td><td data-label="Body">${r.gross}</td><td data-label="Zpoždění">${r.minutes==null?'—':r.minutes+' min'}</td><td data-label="Penalizace">${r.minus?'−'+r.minus:'0'}</td>${extra?`<td data-label="Bonus">${r.bonus||0}</td>`:''}<td class="total"><strong>${r.total}</strong></td><td class="note">${h(r.note)}</td>${!editing?'':`<td class="modify">${button(icon('edit',15)+'Upravit','edit','plain','data-index="'+r.i+'"')}</td>`}</tr>`).join('')}</tbody></table></div>
@@ -632,6 +735,145 @@ function startSync(){
   loadResults()
 }
 
+// Details and list rows use the same 3:2 image. Only the rendered crop is saved.
+document.addEventListener('error',ev=>{
+ const img=ev.target;
+ if(!img.matches?.('img.eventPhoto'))return;
+ const e=events.find(a=>a.id===img.dataset.event);
+ if(e)img.outerHTML=illustration(e);
+},true);
+
+function photoEditor(e){
+ if(!isEditing(e))return;
+ dialog('Obrázek běháčku',`<div class="photoEditor">
+  <div class="photoPreview">${eventArt(e)}</div>
+  <label class="photoZoom" hidden>Přiblížení
+   <input type="range" min="1" max="3" step="0.05" value="1">
+  </label>
+  <input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" hidden>
+  <button type="button" class="secondary choosePhoto">${icon('camera')}Vybrat obrázek</button>
+  <p class="fine photoHint" role="status">Vyber fotku nebo obrázek z telefonu či počítače.</p>
+  ${e.photo?'<button type="button" class="resetPhoto">Vrátit původní ilustraci</button>':''}
+  ${online?'<p class="fine">Uložený výřez bude veřejný a zůstane v historii GitHubu.</p>':''}
+  <div class="photoActions">${button('Zrušit','close','secondary')}<button type="button" class="primary savePhoto" disabled>Uložit obrázek</button></div>
+ </div>`);
+ const preview=$('.photoPreview'),hint=$('.photoHint'),file=$('#photoFile'),choose=$('.choosePhoto');
+ const zoom=$('.photoZoom input'),reset=$('.resetPhoto'),apply=$('.savePhoto');
+ let photo=null,canvas=null,x=0,y=0,base=1,drag=null;
+ const clamp=(n,limit)=>Math.max(0,Math.min(limit,n));
+ function paint(){
+  const scale=base*Number(zoom.value);
+  const w=canvas.width/scale,h=canvas.height/scale;
+  x=clamp(x-w/2,photo.width-w)+w/2;
+  y=clamp(y-h/2,photo.height-h)+h/2;
+  const ctx=canvas.getContext('2d',{alpha:false});
+  ctx.fillStyle='white';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.imageSmoothingQuality='high';
+  ctx.drawImage(photo,x-w/2,y-h/2,w,h,0,0,canvas.width,canvas.height);
+ }
+ function crop(image){
+  photo=image;
+  x=image.width/2;y=image.height/2;
+  canvas=document.createElement('canvas');
+  canvas.width=900;canvas.height=600;
+  canvas.tabIndex=0;
+  canvas.setAttribute('aria-label','Výřez obrázku. Posouvej tažením nebo šipkami.');
+  base=Math.max(canvas.width/image.width,canvas.height/image.height);
+  zoom.value=1;zoom.parentElement.hidden=false;
+  preview.replaceChildren(canvas);
+  paint();
+  zoom.oninput=paint;
+  canvas.onpointerdown=ev=>{
+   canvas.setPointerCapture(ev.pointerId);
+   drag={id:ev.pointerId,x:ev.clientX,y:ev.clientY};
+  };
+  canvas.onlostpointercapture=()=>{drag=null};
+  canvas.onpointermove=ev=>{
+   if(drag?.id!==ev.pointerId)return;
+   const factor=canvas.width/canvas.clientWidth/(base*Number(zoom.value));
+   x-=(ev.clientX-drag.x)*factor;y-=(ev.clientY-drag.y)*factor;
+   drag.x=ev.clientX;drag.y=ev.clientY;paint();
+  };
+  canvas.onkeydown=ev=>{
+   if(!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(ev.key))return;
+   ev.preventDefault();
+   const step=25/(base*Number(zoom.value));
+   x+=((ev.key==='ArrowLeft')-(ev.key==='ArrowRight'))*step;
+   y+=((ev.key==='ArrowUp')-(ev.key==='ArrowDown'))*step;
+   paint();
+  };
+  hint.textContent='Posuň obrázek tažením. Stejný výřez se použije v přehledu.';
+  apply.disabled=false;
+ }
+ choose.onclick=()=>file.click();
+ file.onchange=async()=>{
+  const selected=file.files[0];
+  if(!selected)return;
+  file.value='';
+  if(selected.size>25*1024*1024){hint.textContent='Vyber obrázek do 25 MB.';return}
+  if(!/^image\/(jpeg|png|webp|avif|heic|heif)$/.test(selected.type)){
+   hint.textContent='Nepodporovaný formát. Zkus JPG, PNG nebo WebP.';return;
+  }
+  const url=URL.createObjectURL(selected);
+  const wasDisabled=apply.disabled;
+  choose.disabled=apply.disabled=true;
+  if(reset)reset.disabled=true;
+  hint.textContent='Načítám obrázek…';
+  try{
+   const image=new Image();
+   image.src=url;
+   await image.decode();
+   if(!image.width||!image.height)throw new Error();
+   if(modal.open&&preview.isConnected)crop(image);
+  }catch{
+   apply.disabled=wasDisabled;
+   hint.textContent='Obrázek nejde přečíst. Vyber jinou fotku ve formátu JPG nebo PNG.';
+  }
+  finally{
+   URL.revokeObjectURL(url);
+   choose.disabled=false;
+   if(reset)reset.disabled=false;
+  }
+ };
+ if(reset)reset.onclick=()=>{
+  photo=canvas=null;drag=null;
+  preview.innerHTML=illustration(e);
+  zoom.parentElement.hidden=true;
+  hint.textContent='Po uložení se vrátí původní ilustrace.';
+  apply.disabled=false;
+ };
+ apply.onclick=async()=>{
+  if(pending||!isEditing(e)||!events.includes(e))return;
+  let data=null;
+  if(canvas){
+   for(const quality of [.86,.76,.63,.5,.38,.28]){
+    data=canvas.toDataURL('image/jpeg',quality);
+    if(data.length<=160023)break;
+   }
+   if(!data.startsWith('data:image/jpeg;base64,')||data.length>160023){
+    hint.textContent='Obrázek se nepodařilo zmenšit. Zkus jinou fotku.';return;
+   }
+  }
+  const draft=$('#description')?.value;
+  if(online){
+   if(!await sendChange({action:'photo',eventId:e.id,previous:e.photo||null,image:data?.split(',')[1]||null}))return;
+  }else{
+   const previous=e.photo;
+   if(data)e.photo=data;else delete e.photo;
+   save();
+   if(!storageOK){
+    if(previous)e.photo=previous;else delete e.photo;
+    hint.textContent='V prohlížeči není místo pro obrázek. Původní obrázek zůstal zachovaný.';return;
+   }
+  }
+  modal.close();render();
+  if(online&&draft!=null&&event?.id===e.id&&$('#description'))$('#description').value=draft;
+  $('.changeCover')?.focus({preventScroll:true});
+  toast(data?'Obrázek je uložený.':'Původní ilustrace je zpět.');
+ };
+}
+
 const modal=$('dialog');
 function dialog(title,content){
  modal.innerHTML=`<div class="modalhead"><h2 id="modalTitle">${title}</h2>${button(icon('close',22),'close','close','aria-label="Zavřít"')}</div>${content}`;
@@ -652,11 +894,23 @@ function save(){
 function endEditing(){
  editingId=null;
 }
-function refresh(txt,id){
+function refresh(txt,id,newRun){
  endEditing();save();modal.close();
+ if(newRun){
+  shownResults=null;
+  receipt=storageOK?{eventId:id,run:newRun}:null;
+ }
  if(id&&location.hash!=='#'+view+'/'+id) location.hash=view+'/'+id;
- else render();
+ else {render();if(newRun)showReceipt()}
+ if(newRun&&receipt){toast('');return}
  toast(storageOK?txt:'Změna platí jen do obnovení stránky. Ukládání není dostupné.');
+}
+function showReceipt(){
+ const panel=$('.receipt');
+ if(!panel)return;
+ panel.focus({preventScroll:true});
+ if(panel.getBoundingClientRect().bottom>window.innerHeight)panel.scrollIntoView({block:'center'});
+ else window.scrollTo(0,0);
 }
 function rules(){
  dialog('Jak se počítají body',`<article><h3>Čím vzácnější, tím cennější</h3>
@@ -812,8 +1066,9 @@ modal.addEventListener('submit',async ev=>{
  if(online){
   const id=old?.id??(form.dataset.newId??=crypto.randomUUID());
   if(!await sendChange({...run,id,action:existing?'edit':'add',eventId:e.id,revision:old?.revision}))return;
+  run.id=id;
  }else e.runs[i]=run;
- refresh('Běh je uložený.',e.id);
+ refresh('Změny jsou uložené.',e.id,existing?null:run);
 });
 document.addEventListener('input',ev=>{
  if(ev.target.id!=='description'||!isEditing(event))return;
@@ -830,12 +1085,21 @@ document.addEventListener('click',async ev=>{
  if(!el)return;
  const {act,id,index,k}=el.dataset;
  if(pending)return;
- if(dirtyDescription()&&!['finish-description','edit-controls','jump-description','jump'].includes(act)){
+ if(dirtyDescription()&&!['finish-description','edit-controls','jump-description','jump','photo','close'].includes(act)){
   feedback('Nejdřív ulož popis tlačítkem Hotovo.');
   $('#description').focus();return;
  }
  const e=events.find(a=>a.id===id);
  switch(act){
+  case 'photo':if(isEditing(event))photoEditor(event);break;
+  case 'show-results':{
+   if(!event||event.locked)return;
+   shownResults=event.id;
+   render();
+   const title=$('.detail .top h2');
+   if(title){title.tabIndex=-1;title.focus({preventScroll:true});title.scrollIntoView({block:'start'})}
+   break;
+  }
   case 'reload':location.reload();break;
   case 'delete':askDelete(e);break;
   case 'rules':rules();break;
@@ -850,6 +1114,7 @@ document.addEventListener('click',async ev=>{
    if(online){
     if(!await sendChange({action:'lock',eventId:id,locked:!e.locked,revision:e.revision}))return;
    }else e.locked=!e.locked;
+   shownResults=null;receipt=null;
    endEditing();save();render();admin();toast(events.find(a=>a.id===id).locked?'Zápis uzamčen.':'Zápis otevřen.');break;
   case 'reset':dialog('Obnovit původní data?',`<p>Všechny místní změny a nové běhy se smažou. Původní soubor Excelu zůstane beze změny.</p><div class="actions">${button('Zrušit','admin')}${button('Obnovit data','confirm','primary')}</div>`);break;
   case 'confirm':events=structuredClone(initial);endEditing();location.hash=view;refresh('Původní data obnovena.');break;
@@ -884,7 +1149,8 @@ document.addEventListener('click',async ev=>{
    const {scrollLeft,scrollTop}=$('.matrix')||{};
    render();$('.matrix')?.scrollTo(scrollLeft,scrollTop);
    const control=$('[data-act=edit-controls]');
-   window.scrollBy(0,control.getBoundingClientRect().top-before);
+   if(editingId&&!$('.matrix'))$('.eventTitle').scrollIntoView({block:'nearest'});
+   else if(control)window.scrollBy(0,control.getBoundingClientRect().top-before);
    control?.focus({preventScroll:true});
    break;
   }
@@ -913,7 +1179,10 @@ document.addEventListener('click',async ev=>{
 });
 window.addEventListener('hashchange',ev=>{
  if(dirtyDescription()&&!confirm('Odejít bez uložení popisu?')){history.replaceState(null,'',ev.oldURL);return}
+ shownResults=null;
+ if(receipt&&location.hash!=='#'+view+'/'+receipt.eventId)receipt=null;
  modal.close();endEditing();mode='points';render();window.scrollTo(0,0);
+ if(receipt)showReceipt();
  if(online)loadResults()
 });
 if(!online)window.addEventListener('storage',e=>{if(e.key===key){endEditing();events=read();modal.close();render();toast('Data se změnila v jiném okně.')}})

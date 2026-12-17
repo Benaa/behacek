@@ -35,6 +35,19 @@ assert.doesNotMatch(linkText('<script>alert(1)</script> javascript:bad'),/<scrip
 assert.ok(linkText('mapy.cz/s/test').includes('href="https://mapy.cz/s/test"'));
 assert.match(detail({...events[1],description:'Sraz u lesa'}),/Sraz u lesa/);
 assert.doesNotMatch(detail({...events[1],description:'Sraz u lesa'}),/edit-description/);
+assert.ok(home().includes('href="./behacek-qr.pdf"'));
+assert.match(detail(events[0]),/Zobrazit průběžné výsledky/);
+assert.doesNotMatch(detail(events[0]),/class="ranking"|class="scroll matrix"|data-act="edit"/);
+assert.match(detail(events[1]),/class="ranking"/);
+const illustrated={...events[0],photo:'data:image/jpeg;base64,abc'};
+assert.ok(detail(illustrated).includes(illustrated.photo));
+assert.ok(row(illustrated).includes(illustrated.photo));
+receipt={eventId:events[0].id,run:events[0].runs[0]};
+assert.match(detail(events[0]),/Běh je uložený/);
+assert.match(detail(events[0]),/Zapsat další běh/);
+assert.doesNotMatch(detail(events[0]),/Zapsat můj běh|class="ranking"/);
+receipt=null;
+shownResults=events[0].id;
 const bars=detail({...events[0],controls:[1,2,3],runs:[
  {name:'A',hit:[1,2],minutes:0},{name:'B',hit:[1],minutes:0}
 ]});
@@ -70,7 +83,9 @@ for(const e of events){
  assert.equal(page.includes('data-act="add"'),!e.locked);
  assert.equal(page.includes('data-act="edit-controls"'),!e.locked);
  assert.equal(page.includes('data-act="toggle"'),false);
+ assert.equal(page.includes('data-act="photo"'),false);
  editingId=e.id;
+ assert.equal(detail(e).includes('data-act="photo"'),!e.locked);
  assert.equal(detail(e).includes('data-act="edit"'),!e.locked);
  assert.equal(detail(e).includes('<th>Úpravy</th>'),!e.locked);
  assert.equal(detail(e).includes('id="description"'),!e.locked);

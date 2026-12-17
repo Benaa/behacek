@@ -14,6 +14,7 @@ function read(){
 }
 events=read();
 let event,mode='points',editingId=null,toastTimer;
+let shownResults=null,receipt=null;
 const isEditing=e=>Boolean(!readOnly&&e&&!e.locked&&editingId===e.id);
 const dateText=e=>e.date.split('-').reverse().map(Number).join('. '); 
 const longDate=e=>new Date(e.date+'T12:00:00').toLocaleDateString('cs-CZ',{day:'numeric',month:'long',year:'numeric'});
@@ -22,6 +23,9 @@ const count=e=>plural(e.runs.length,'tým','týmy','týmů');
 const controls=e=>plural(e.controls.length,'kontrola','kontroly','kontrol');
 const active=()=>events.find(e=>!e.locked);
 const icons={
+ camera:'M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1ZM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+ eye:'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ qr:'M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM6 6h.01M18 6h.01M6 18h.01M12 3v2m0 4v3H8m-5 0h1m8 3v3h3v3m-3 0h.01M15 15h3v-3h3m0 4v2h-3v3h3',
  trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
  plus:'M12 5v14M5 12h14',right:'M5 12h14m-6-6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',
  arrow:'M9 5l7 7-7 7',down:'M6 9l6 6 6-6',close:'M6 6l12 12M6 18 18 6',
@@ -57,13 +61,31 @@ function footer(e){
  const edit=e&&!e.locked&&!readOnly?button(editing?icon('check',16)+'Hotovo':icon('edit',16)+'Editovat','edit-controls',editing?'editing':'secondary','aria-pressed="'+editing+'"'):'';
  const status=online?(readOnly?'Jen pro čtení':'Veřejné výsledky'):(storageOK?'Změny se ukládají jen v tomto prohlížeči':'Ukládání v prohlížeči není dostupné');
  return `<footer class="wrap"><span>Běháček · ${status}</span>
- <div class="footerActions">${edit}${readOnly?button('Načíst znovu','reload'):button(icon('admin',16)+'Administrace','admin')}</div></footer>`;
+ <div class="footerActions"><a class="poster" href="./behacek-qr.pdf" target="_blank" rel="noopener" aria-label="Plakát s QR kódem k tisku (PDF, A4)" title="Plakát s QR kódem k tisku (PDF, A4)">${icon('qr',22)}</a>${edit}${readOnly?button('Načíst znovu','reload'):button(icon('admin',16)+'Administrace','admin')}</div></footer>`;
 }
 const meta=e=>e.archive?`<span>${icon('cal',16)}Z kroniky</span>`:`<span>${icon('team',16)}${count(e)}</span><span>${icon('flag',16)}${controls(e)}</span>`;
+function illustration(e){
+ const seed=initial.findIndex(a=>a.id===e.id);
+ return landscape(seed<0?e.controls.length:seed,true);
+}
+function eventArt(e){
+ if(!e.photo)return illustration(e);
+ let src;
+ if(!online&&e.photo.startsWith('data:image/jpeg;base64,'))src=e.photo;
+ if(online&&/^[0-9a-f]{40}$/.test(e.photo)){
+  const base=endpoint==='/api'?'/':'https://raw.githubusercontent.com/Benaa/behacek/results/';
+  src=base+'events/'+encodeURIComponent(e.id)+'/'+e.photo+'.jpg';
+ }
+ return src?`<img class="eventPhoto" src="${h(src)}" alt="" loading="lazy" decoding="async" data-event="${h(e.id)}">`:illustration(e);
+}
+function eventCover(e){
+ const art=eventArt(e);
+ if(!isEditing(e))return `<div class="cover">${art}</div>`;
+ return button(art+'<span>'+icon('camera',18)+'Změnit obrázek</span>','photo','cover changeCover');
+}
 function row(e){
  const link='#'+view+'/'+e.id;
- const seed=initial.findIndex(a=>a.id===e.id);
- const img=`<div class="thumb">${landscape(seed<0?e.controls.length:seed,true)}</div>`;
+ const img=`<div class="thumb">${eventArt(e)}</div>`;
  const date=dateText(e);
  return `<a class="row" href="${link}">${img}<div class="title"><h3>${h(e.name)}</h3><time>${date}</time></div><div class="meta">${meta(e)}</div>${badge(e)}${icon('arrow')}</a>`;
 }
@@ -133,8 +155,21 @@ function sortHeading(order,by,label){
  return `<th scope="col" ${active?'aria-sort="'+direction+'"':''}>
  <button class="sortColumn" data-act="sort-column" data-by="${h(by)}"><span>${h(label)}</span><span aria-hidden="true">${arrow}</span></button></th>`;
 }
+function confirmation(e){
+ if(!receipt||receipt.eventId!==e.id||e.locked||readOnly||isEditing(e))return '';
+ const r=e.runs.find(r=>r===receipt.run||(receipt.run.id&&receipt.run.id===r.id));
+ if(!r)return '';
+ const delay=r.minutes?'zpoždění '+r.minutes+' min':'doběh včas';
+ return `<section class="receipt" tabindex="-1" aria-labelledby="savedTitle">
+ <span class="savedCheck">${icon('check',24)}</span>
+ <div role="status"><h2 id="savedTitle">Běh je uložený</h2>
+ <p><strong>${h(r.name)}</strong> · ${r.hit.length} z ${e.controls.length} kontrol · ${delay}</p></div>
+ ${button('Zapsat další běh','add','another','data-id="'+e.id+'"')}</section>`;
+}
 function detail(e){
  const editing=isEditing(e);
+ const saved=confirmation(e);
+ const show=e.locked||shownResults===e.id;
  const {values,rows}=score(e);
  const order=controlOrder(e);
  const ordered=sortControls(e,values,order,mode);
@@ -144,9 +179,10 @@ function detail(e){
  const extra=rows.some(r=>r.bonus);
  const hasFixed=rows.some(r=>r.fixed!=null&&r.fixed>0);
  return `${header()}<main class="wrap detail"><a class="back" href="#${view}">${icon('back')}Všechny běháčky</a>
- <div class="headline"><div class="eventInfo"><div class="eyebrow">${longDate(e)} ${badge(e)}</div><h1>${h(e.name)}</h1><div class="meta">${meta(e)}</div>${description(e)}</div>${e.locked||readOnly?'':add(e)}</div>
+ <div class="headline"><div class="eventInfo"><div class="eventTitle">${eventCover(e)}<div class="eyebrow">${longDate(e)} ${badge(e)}</div><h1>${h(e.name)}</h1><div class="meta">${meta(e)}</div></div>${saved}${description(e)}</div>${e.locked||readOnly||saved?'':add(e)}</div>
  ${e.archive?`<section class="box archive"><h2>Z kroniky</h2><p>Vítěz · ${h(e.winner||'Neuveden')}</p><p>${h(e.note)}</p><small>Rozpis kontrol se nedochoval.</small></section>`:
- !rows.length?'<p class="empty">Zatím tu není žádný zapsaný běh.</p>':`
+ !rows.length?'<p class="empty">Zatím tu není žádný zapsaný běh.</p>':
+ !show?button(icon('eye',21)+'Zobrazit průběžné výsledky','show-results','secondary reveal','aria-expanded="false"'):`
  <div class="top"><h2>${e.locked?'Výsledky':'Průběžné výsledky'}</h2>${button('Kontroly'+icon('down',15),'jump')}</div>
  <div class="scroll standings"><table class="ranking"><thead><tr><th>#</th><th>Jméno nebo tým</th><th>Kontroly</th><th>Body</th><th>Zpoždění</th><th>Penalizace</th>${extra?'<th>Bonus</th>':''}<th>Skóre</th><th>Poznámka</th>${editing?'<th>Úpravy</th>':''}</tr></thead>
  <tbody>${rows.map(r=>`<tr class="${r.rank===1?'leader':''}"><td class="position">${r.rank}.</td><th scope="row">${h(r.name)}</th><td data-label="Kontroly">${r.hit.length}</td><td data-label="Body">${r.gross}</td><td data-label="Zpoždění">${r.minutes==null?'—':r.minutes+' min'}</td><td data-label="Penalizace">${r.minus?'−'+r.minus:'0'}</td>${extra?`<td data-label="Bonus">${r.bonus||0}</td>`:''}<td class="total"><strong>${r.total}</strong></td><td class="note">${h(r.note)}</td>${!editing?'':`<td class="modify">${button(icon('edit',15)+'Upravit','edit','plain','data-index="'+r.i+'"')}</td>`}</tr>`).join('')}</tbody></table></div>

@@ -16,9 +16,10 @@ page='''<!doctype html>
 <dialog aria-labelledby="modalTitle"></dialog>
 <div id="toast" role="status"></div>
 <noscript>Pro zobrazení výsledků zapni JavaScript.</noscript>
-<script>'''+join('art.js','app.js','sync.js','forms.js')+'''</script>
+<script>'''+join('art.js','app.js','sync.js','photos.js','forms.js')+'''</script>
 </body></html>'''
 if (base/'data.js').exists():
+    (base/'behacek-qr.pdf').write_bytes((base/'docs/behacek-qr.pdf').read_bytes())
     local=page.replace('<script>', '<script>'+join('data.js').replace('</','<\\/')+'\n',1)
     (base/'index.html').write_text(local,encoding='utf8')
 public=page.replace('<script>', '<script id="behacek-config">\n'+join('docs/config.js')+'\n</script>\n<script>const initial=[], endpoint=window.BEHACEK_API||"";\n',1)

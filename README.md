@@ -10,6 +10,12 @@ Každý tým má ve větvi `results` samostatný soubor `events/<id>/runs/<id>.j
 
 Administrace je bez hesla. Kdokoli může po připojení zápisu odemykat, upravovat i mazat. Pět otázek chrání před omylem. Jména a poznámky jsou veřejné i v historii GitHubu. Popis se na webu ukládá tlačítkem **Hotovo**. Bez připojeného Workeru se zobrazí archiv pouze pro čtení.
 
+## Obrázek běháčku
+
+U odemčeného běháčku zapni dole **Editovat**. Na obrázku u názvu stiskni **Změnit obrázek**, vyber soubor z počítače nebo telefonu a uprav výřez tažením a posuvníkem. Po kliknutí na **Uložit obrázek** se stejná fotka objeví v detailu i přehledu. Tlačítkem **Vrátit původní ilustraci** a následným uložením můžeš obnovit krajinu.
+
+V místním náhledu zůstává obrázek v úložišti prohlížeče. Pro společné ukládání obrázků je potřeba nasadit aktualizovaný Worker i web. Do veřejné větve `results` se ukládá jen výřez jako JPEG o velikosti 900 × 600 px v souboru `events/<id>/<sha>.jpg`. I po výměně zůstane stará fotka v historii GitHubu.
+
 ## Nasazení
 
 1. Statický web se sestaví příkazem `python build.py`. GitHub Pages používají větev `main` a adresář `/docs`. Při změnách ulož do stejného commitu zdroje i sestavený soubor.
@@ -22,7 +28,11 @@ Administrace je bez hesla. Kdokoli může po připojení zápisu odemykat, uprav
 
 Následující postup se týká místního projektu s původním sešitem a vygenerovaným souborem data.js. Otevři v prohlížeči soubor **index.html** v kořenové složce. Všechny ilustrace, historické výsledky, styly i skripty jsou přímo v souboru.
 
-Alternativou je spustit v této složce `python preview.py` a otevřít [místní náhled](http://127.0.0.1:8765/). Server poskytuje pouze výsledný soubor HTML.
+Alternativou je spustit v této složce `python preview.py` a otevřít [místní náhled](http://127.0.0.1:8765/). Server poskytuje výsledný soubor HTML a tiskový plakát.
+
+Ikonka QR v patičce vede na A4 plakát. Kód na plakátu míří na veřejnou hlavní stránku i při místním testování. Při změně veřejné adresy uprav `url` v `poster.py` a spusť `python poster.py` (vyžaduje reportlab a qrcode). PDF v adresáři docs se při sestavení zkopíruje i vedle místního náhledu.
+
+U otevřeného běháčku se výsledky i tabulka kontrol ukážou až po kliknutí na **Zobrazit průběžné výsledky**. Po přidání běhu se objeví potvrzení se jménem, počtem kontrol a zpožděním. Odchod z detailu nebo obnovení stránky potvrzení zavře. U uzamčených běháčků se výsledky zobrazují rovnou.
 
 ## Jak vyzkoušet web
 

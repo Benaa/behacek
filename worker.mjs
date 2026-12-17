@@ -28,8 +28,34 @@ const entry = (path, data) => ({
 })
 const raceFile = e => 'events/'+e.id+'/event.json'
 const runFile = (e,r) => 'events/'+e.id+'/runs/'+r.id+'.json'
+const photoFile = e => 'events/'+e.id+'/'+e.photo+'.jpg'
 
-function mutation(events, op) {
+// Accept the bounded 900 x 600 JPEG exported by the crop editor.
+function validatePhoto(value) {
+  const invalid='Vyber platný obrázek a zkus to znovu.'
+  check(typeof value==='string' && value.length<=160000 && value.length%4===0,invalid)
+  let bytes
+  try { bytes=atob(value) } catch { throw new Problem(400,invalid) }
+  const byte=i=>bytes.charCodeAt(i)
+  const word=i=>byte(i)*256+byte(i+1)
+  check(bytes.length>=100 && word(0)===0xffd8 && word(bytes.length-2)===0xffd9,invalid)
+  let frame=false
+  for(let i=2;i+4<bytes.length;){
+    const marker=byte(i+1),len=word(i+2)
+    check(byte(i)===255 && len>=2 && i+len+2<=bytes.length,invalid)
+    if(marker===0xc0||marker===0xc2){
+      check(len>=11 && word(i+5)===600 && word(i+7)===900,invalid)
+      frame=true
+    }else if(marker===0xda){
+      check(frame,invalid)
+      return
+    }
+    i+=2+len
+  }
+  throw new Problem(400,invalid)
+}
+
+function mutation(events, op, photoSha) {
   check(op && safeId(op.eventId))
   let race = events.find(e => e.id === op.eventId)
   const files = []
@@ -50,6 +76,7 @@ function mutation(events, op) {
       check(op.revision === race.revision,changed,409)
       events.splice(events.indexOf(race),1)
       files.push(entry(raceFile(race)),...race.runs.map(r=>entry(runFile(race,r))))
+      if(race.photo)files.push(entry(photoFile(race)))
       race = null
     } else if (op.action === 'lock') {
       check(!race.archive && typeof op.locked === 'boolean')
@@ -58,7 +85,15 @@ function mutation(events, op) {
       race.locked = op.locked
     } else {
       check(!race.locked && !race.archive,'Běháček je uzamčený. Změnu nelze uložit.',409)
-      if (op.action === 'describe') {
+      if (op.action === 'photo') {
+        check((race.photo||null)===op.previous,changed,409)
+        if((race.photo||null)===photoSha)return []
+        if(race.photo)files.push(entry(photoFile(race)))
+        if(photoSha){
+          race.photo=photoSha
+          files.push({path:photoFile(race),mode:'100644',type:'blob',sha:photoSha})
+        }else delete race.photo
+      } else if (op.action === 'describe') {
         check((race.description||'') === op.previous,changed,409)
         race.description = string(op.description,2500)
       } else {
@@ -123,12 +158,22 @@ async function github(env, path, method='GET', body, raw=false) {
   return res.json()
 }
 async function transact(env, operation) {
+  let photoSha=null
   for (let attempt=0;attempt<7;attempt++) {
     const head = await github(env,'/git/ref/heads/'+branch)
     const sha = head.object.sha
     const events = await github(env,'/contents/'+file+'?ref='+sha,'GET',undefined,true)
     if (!operation) return events
-    const files = mutation(events,operation)
+    if(operation.action==='photo' && operation.image!==null && !photoSha){
+      const race=events.find(e=>e.id===operation.eventId)
+      check(race && !race.locked && !race.archive,'Běháček není otevřený.',409)
+      check((race.photo||null)===operation.previous,changed,409)
+      validatePhoto(operation.image)
+      const blob=await github(env,'/git/blobs','POST',{encoding:'base64',content:operation.image})
+      check(/^[0-9a-f]{40}$/.test(blob.sha),'Obrázek se nepodařilo uložit.',502)
+      photoSha=blob.sha
+    }
+    const files = mutation(events,operation,photoSha)
     if (!files.length) return events
     const base = await github(env,'/git/commits/'+sha)
     const tree = await github(env,'/git/trees','POST',{base_tree:base.tree.sha,tree:files})
@@ -142,19 +187,20 @@ async function transact(env, operation) {
 }
 async function readOperation(req) {
   check(req.headers.get('content-type')?.split(';')[0]==='application/json' && req.body)
-  check(Number(req.headers.get('content-length')||0)<=32768,'Zápis je příliš dlouhý.',413)
+  check(Number(req.headers.get('content-length')||0)<=164000,'Zápis je příliš dlouhý.',413)
   const reader=req.body.getReader(), decoder=new TextDecoder()
   let size=0, data=''
   for (;;) {
     const {value,done}=await reader.read()
     if (done) break
     size+=value.length
-    check(size<=32768,'Zápis je příliš dlouhý.',413)
+    check(size<=164000,'Zápis je příliš dlouhý.',413)
     data+=decoder.decode(value,{stream:true})
   }
   let op
   try { op=JSON.parse(data+decoder.decode()) } catch { throw new Problem(400,'Chybná data.') }
   check(op && typeof op.action==='string' && safeId(op.eventId))
+  check(size<=32768||op.action==='photo','Zápis je příliš dlouhý.',413)
   return op
 }
 export default {

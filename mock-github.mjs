@@ -2,12 +2,13 @@ import assert from 'node:assert/strict'
 import {readFileSync,existsSync} from 'node:fs'
 import worker from './worker.mjs'
 import {createServer} from 'node:http'
+import {createHash} from 'node:crypto'
 
 export const env={GITHUB_TOKEN:'simulated',SITE_ORIGIN:'http://127.0.0.1:8767'}
 export const testEvents=existsSync('seed/index.json') ? JSON.parse(readFileSync('seed/index.json','utf8')) : []
 export function mockGithub(){
   let seq=0, head='start',conflicts=0
-  const files={'index.json':JSON.stringify(testEvents)}
+  const files={'index.json':JSON.stringify(testEvents)},blobs=new Map()
   for(const {runs,...e} of testEvents){
     const dir='events/'+e.id+'/'
     files[dir+'event.json']=JSON.stringify(e)
@@ -26,12 +27,18 @@ export function mockGithub(){
       return new Response(trees[commits[path.split('=')[1]].tree.sha]['index.json'])
     }
     if(path.startsWith('git/commits/'))return Response.json(commits[path.split('/').pop()])
+    if(path==='git/blobs'){
+      const bytes=Buffer.from(data.content,'base64')
+      const sha=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')
+      blobs.set(sha,bytes)
+      return Response.json({sha})
+    }
     if(path==='git/trees'){
       const sha='t'+ ++seq, next=trees[sha]={...trees[data.base_tree]}
       for(const row of data.tree){
-        assert.ok(/^index\.json$|^events\/[a-z0-9-]+\/(event|runs\/[a-z0-9-]+)\.json$/.test(row.path))
+        assert.ok(/^index\.json$|^events\/[a-z0-9-]+\/((event|runs\/[a-z0-9-]+)\.json|[a-f0-9]{40}\.jpg)$/.test(row.path))
         if(row.sha===null){assert.ok(row.path in next);delete next[row.path]}
-        else next[row.path]=row.content
+        else next[row.path]=row.sha?blobs.get(row.sha):row.content
       }
       return Response.json({sha})
     }
@@ -55,7 +62,7 @@ export function mockGithub(){
   return {files:()=>trees[commits[head].tree.sha], conflicts:()=>conflicts}
 }
 if(process.argv.includes('--serve')){
-  mockGithub()
+  const gh=mockGithub()
   const html=readFileSync('docs/index.html','utf8').replace(
     /<script id="behacek-config">[\s\S]*?<\/script>/,
     "<script>window.BEHACEK_API='/api'</script>")
@@ -70,6 +77,12 @@ if(process.argv.includes('--serve')){
       const reply=await worker.fetch(request,env)
       res.writeHead(reply.status,Object.fromEntries(reply.headers))
       res.end(await reply.text())
+    }else if(/^\/events\/[a-z0-9-]+\/[a-f0-9]{40}\.jpg$/.test(path)&&gh.files()[path.slice(1)]){
+      res.setHeader('content-type','image/jpeg')
+      res.end(gh.files()[path.slice(1)])
+    }else if(path==='/behacek-qr.pdf'){
+      res.setHeader('content-type','application/pdf')
+      res.end(readFileSync('docs/behacek-qr.pdf'))
     }else if(path==='/'){
       res.setHeader('content-type','text/html; charset=utf-8')
       res.end(html)
