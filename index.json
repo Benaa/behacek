@@ -4,7 +4,7 @@
     "name": "Test běháček",
     "date": "2026-12-17",
     "locked": false,
-    "revision": 2,
+    "revision": 3,
     "runs": [
       {
         "id": "2586186d-71a2-4692-a1cb-891d6f472b8e",
@@ -24,6 +24,27 @@
           12,
           13,
           14
+        ],
+        "minutes": 0,
+        "note": "",
+        "bonus": 0,
+        "revision": 1
+      },
+      {
+        "id": "08a5f02a-501d-45b4-9e32-dae8e474642c",
+        "name": "Benda",
+        "hit": [
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
         ],
         "minutes": 0,
         "note": "",
