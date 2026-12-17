@@ -4,7 +4,7 @@
     "name": "Test běháček",
     "date": "2026-12-17",
     "locked": false,
-    "revision": 4,
+    "revision": 5,
     "runs": [
       {
         "id": "2586186d-71a2-4692-a1cb-891d6f472b8e",
@@ -16,7 +16,6 @@
           4,
           5,
           6,
-          7,
           8,
           9,
           10,
@@ -28,7 +27,7 @@
         "minutes": 0,
         "note": "",
         "bonus": 0,
-        "revision": 1
+        "revision": 2
       },
       {
         "id": "08a5f02a-501d-45b4-9e32-dae8e474642c",
