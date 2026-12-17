@@ -25,9 +25,9 @@ for(const season of seasons)for(const period of ['rano','den','vecer','noc']){
  const data=lightAt(new Date(now),null,season+'-'+period);
  const picture=valley(data);
  assert.doesNotMatch(picture,/NaN|undefined|Infinity/);
- assert.equal(picture.includes('class="forestLight"'),period==='vecer'||period==='noc');
+ assert.equal(picture.includes('class="forestLights"'),period==='vecer'||period==='noc');
 }
-assert.equal((valley(at('2026-07-12T11:00Z')).match(/class="passing runner/g)||[]).length,4);
+assert.match(valley(at('2026-07-12T11:00Z')),/class="fieldRunners".*class="trailRunners"/s);
 assert.equal(pinHead(),'<circle r="43.5" fill="none" stroke="#e50020" stroke-width="13"/>');
 assert.ok(!mapPin().includes('r="52"'));
 for(const [season,temp,kind,beanie,shorts,hood] of [
@@ -79,6 +79,53 @@ assert.equal(controlPose(2200).read,1);
 assert.equal(controlPose(stopDuration).read,0);
 assert.equal(controlPose(stopDuration).turn,1);
 assert.equal(controlPose(stopDuration+300).stand,0);
+// Long, seeded simulation with a virtual clock. No runner may be evicted early.
+const streamRandom=randomFor(407);
+const seenTracks=new Set(),seenKits=new Set(),directions=new Set();
+let starts=0,overlap=false,peak=0,remaining=[],nowMs=0,okPlan=true;
+function recordStart(plan){
+ starts++;
+ seenTracks.add(plan.track);
+ seenKits.add(plan.kit);
+ directions.add(plan.reverse);
+ if(plan.side){
+  okPlan&&=!remaining.some(other=>other.side===plan.side);
+  okPlan&&=plan.stop>=4670&&plan.stop<=14670;
+  okPlan&&=controlPose(plan.stop-1020,plan.stop).read===1;
+  okPlan&&=controlPose(plan.stop,plan.stop).turn===1;
+  okPlan&&=!!runTracks[plan.exit];
+ }
+ okPlan&&=!!runTracks[plan.track]&&plan.speed>=.65&&plan.speed<=1.45;
+ okPlan&&=!remaining.some(other=>other.kit===plan.kit);
+ const item={...plan,start:nowMs};
+ remaining.push(item);
+ peak=Math.max(peak,remaining.length);
+ return t=>{
+  if(t<plan.duration)return true;
+  remaining.splice(remaining.indexOf(item),1);
+  return false;
+ };
+}
+const stream=runningStream(recordStart,false,streamRandom);
+for(;nowMs<3600000;nowMs+=100){
+ if(!stream(nowMs,false))throw Error('Unexpected stream end');
+ if(remaining.filter(p=>p.side&&controlPose(nowMs-p.start-p.arrival,p.stop).read===1).length===2)overlap=true;
+}
+assert.ok(okPlan&&overlap&&starts>650&&peak===6);
+assert.equal(seenTracks.size,Object.keys(runTracks).length);
+assert.equal(seenKits.size,jerseys.length);
+assert.equal(directions.size,2);
+const beforeDrain=starts;
+assert.equal(stream(nowMs+50000,true),false);
+assert.equal(starts,beforeDrain);
+assert.equal(remaining.length,0);
+for(let sample=0;sample<60;sample++){
+ const demo=runningStream(recordStart,true,streamRandom);
+ let alive=true;
+ for(nowMs=0;nowMs<50000&&alive;nowMs+=100)alive=demo(nowMs,false);
+ assert.ok(!alive&&nowMs>2000&&remaining.length===0);
+}
+assert.ok(okPlan);
 const reference=[
  [15,50,89,66,40,101,78,59,100,-205,122,126,106,118],
  [99,68,86,44,54,83,79,84,99,57,113],

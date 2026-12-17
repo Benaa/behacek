@@ -578,16 +578,22 @@ function mapPin(){
  </g>`;
 }
 // Each route is drawn in the same coordinate system as the terrain.
-const trailRoute='M1088 279 C1024 304 806 308 951 345 C1032 366 1092 379 1123 414';
-const exitRoute='M1123 414 C1100 437 939 445 794 484';
-// The crossing paths lie behind the pin. The shortcut leaves the bend early.
+// The last step of each approach faces the ring. Both sides can be occupied.
+const bend='M1088 279 C1024 304 806 308 951 345 ';
 const runTracks={
+ trail:bend+'C1032 366 1092 379 1123 414',
+ lower:'M794 484 C939 445 1100 437 1123 414',
+ grove:'M1370 327 Q1280 344 1214 367 Q1293 383 1243 414',
+ hillside:'M697 352 Q840 393 1020 358 C1152 332 1312 374 1243 414',
+ backtrack:bend+'C1010 366 1152 396 1080 421 C1010 442 934 444 962 434 Q1014 411 1123 414',
+ loop:'M790 481 C1040 440 1180 421 1260 374 C1327 335 1320 387 1243 414',
  meadow:'M586 361 C755 380 797 337 939 355 S1172 339 1394 352',
  ridge:'M624 335 Q778 301 876 320 T1086 304 Q1218 325 1390 316',
- shortcut:'M1088 279 C1024 304 806 308 951 345 C990 365 922 387 820 403 Q727 421 605 404',
- bypass:'M1088 279 C1024 304 806 308 951 345 C1020 366 1130 393 1080 414 C1040 440 910 457 817 490'
+ diagonal:'M706 405 Q856 383 990 327 T1410 294',
+ shortcut:bend+'C990 365 922 387 820 403 Q727 421 605 404',
+ bypass:bend+'C1020 366 1130 393 1080 414 C1040 440 910 457 817 490',
+ forest:'M1390 289 Q1285 255 1180 274 T980 277 Q908 242 823 278 T593 299'
 };
-const forestRoute='M1390 289 Q1285 255 1180 274 T980 277 Q908 242 823 278 T593 299';
 function beacon(){
  return `<g class="beacon">
   <path d="M0 0 L140 11 Q150 30 134 57Z" fill="url(#beam)"/>
@@ -600,7 +606,10 @@ const jerseys=[
  ['#1667cb','#134288','#4882be','#204890'],
  ['#ffe24b','#e89d12','#e9ba36','#b07616'],
  ['#bf2a78','#871a63','#ce629f','#742861'],
- ['#14bfa5','#097d76','#23a59f','#176771']
+ ['#14bfa5','#097d76','#23a59f','#176771'],
+ ['#884bd6','#4e2791','#9472cb','#6547a6'],
+ ['#86c51e','#48782a','#83a437','#487225'],
+ ['#f54545','#a52326','#d05659','#96394b']
 ];
 function runnerOutfit({season,weather}){
  const temp=weather?.temp;
@@ -622,7 +631,7 @@ function runner(state,index=0){
     <path d="M-2 -33L15 -36" stroke="${kit[1]}" stroke-width="5.6"/>
    </g>`:wet?`<path class="hood" d="M-6 -23Q-10 -40 5 -43Q15 -44 20 -36L8 -35Q1 -32 6 -23Z" fill="${kit[0]}" stroke="${sleeve}" stroke-width="2"/>`:
    `<path d="M1 -35L16 -36" stroke="${shirt}" stroke-width="3"/>`;
- return `<g class="${index?'passing runner'+index:'traveller'}" visibility="hidden">
+ return `<g class="runner">
   <ellipse rx="23" ry="3" opacity=".26" fill="#08182d"/>
   <g class="stride" fill="none" stroke-linecap="round" stroke-linejoin="round">
    <path data-limb="backArm" stroke="${covered?sleeve:'#bb704a'}" stroke-width="${covered?6.6:5}"/>
@@ -675,7 +684,6 @@ function valley(state){
  <radialGradient id="halo"><stop stop-color="${skyLight}" stop-opacity=".62"/><stop offset="1" stop-color="${skyLight}" stop-opacity="0"/></radialGradient>
  ${cone}
  ${Object.entries(runTracks).map(([id,d])=>'<path id="track-'+id+'" d="'+d+'"/>').join('')}
- <path id="trailMotion" d="${trailRoute}"/><path id="exitMotion" d="${exitRoute}"/><path id="forestMotion" d="${forestRoute}"/>
  </defs><rect width="1500" height="330" fill="url(#horizon)"/>`;
  if(dark)b+=`<g fill="#fffdf3" opacity="${1-cloud}">${seq(138,()=>{
   const x=Math.round(430+star()*1070),y=Math.round(star()*234);
@@ -707,7 +715,7 @@ function valley(state){
   }
   b+=path(edge+'V470Z',color);
   if(winter&&j===0)b+=`<path d="${edge.slice(6).replace(/^L/,"M")}" fill="none" stroke="${snowColor}" stroke-width="4" opacity=".48"/>`;
-  if(j===2&&lamp)b+=`<g class="forestLight" visibility="hidden">${beacon()}</g>`;
+  if(j===2&&lamp)b+=`<g class="forestLights"></g>`;
   if(j>=2)b+=seq(60,()=>{
    const x=570+r()*936;
    if(j===3&&x>850&&x<1120)return '';
@@ -729,7 +737,7 @@ function valley(state){
    (!dark&&i%3===0?`<circle cx="${x}" cy="${y-8}" r="2.1" fill="${flowers}"/>`:'')
  });
  if(!dark&&cloud<.75)b+=seq(4,i=>path(`M${759+i*29} ${110+Math.sin(i*1.6)*15-i*7}q8 0 11 5q2 -6 11 -8q-8 4 -10 12q-6 -7 -12 -9`,wood));
- b+=runner(state,2)+runner(state,1)+runner(state,3);
+ b+='<g class="fieldRunners"></g>';
  b+=path('M1096 470Q1238 382 1310 370Q1440 336 1500 203V470Z',ink);
  b+=path('M0 470V260Q460 244 802 470Z',ink);
  function spruce(x,y,h){
@@ -754,7 +762,7 @@ function valley(state){
    </g>`;
   }
  }
- b+=runner(state,4)+mapPin()+runner(state);
+ b+=mapPin()+'<g class="trailRunners"></g>';
  if(rain||snow){
   const count=snow?150:storm?310:205;
   b+=`<g class="precip" fill="#ffffff" opacity="${snow ? .87:.5}">${seq(2,j=>`<g class="fall ${snow?'flakes':'drops'}" transform="translate(0 ${-465*j})">${seq(count,()=>{
@@ -768,16 +776,16 @@ function valley(state){
 // Times are relative to arrival at the pin. Blend the last steps into a
 // planted stance, reach for the rim, unfold the map and turn to leave.
 const stopDuration=4400;
-function controlPose(ms){
+function controlPose(ms,duration=stopDuration){
  const fade=(a,b)=>{
   const t=clamp01((ms-a)/(b-a));
   return t*t*(3-2*t);
  };
  return {
-  stand:fade(-330,0)*(1-fade(4030,stopDuration+230)),
+  stand:fade(-330,0)*(1-fade(duration-370,duration+230)),
   touch:fade(30,420)*(1-fade(890,1220)),
-  read:fade(1140,1650)*(1-fade(3380,3900)),
-  turn:fade(3930,stopDuration)
+  read:fade(1140,1650)*(1-fade(duration-1020,duration-500)),
+  turn:fade(duration-470,duration)
  };
 }
 function poseRunner(node,phase,pose){
@@ -826,98 +834,119 @@ function poseRunner(node,phase,pose){
   }
  }
 }
-function beginPass(scene,forest){
- const route=scene.querySelector(forest?'#forestMotion':'#trailMotion');
- const exit=forest?null:scene.querySelector('#exitMotion');
- const node=scene.querySelector(forest?'.forestLight':'.traveller');
- const length=route.getTotalLength(),outLength=exit?.getTotalLength();
- const reverse=forest&&Math.random()<.5;
- const arrival=(forest?9900:5800)+Math.random()*(forest?2100:850);
- const departure=arrival+stopDuration;
- const duration=forest?arrival:departure+3350;
- const cadence=610+Math.random()*90;
- node.setAttribute('visibility','visible');
- return elapsed=>{
-  const t=clamp01(elapsed/duration),pose=controlPose(elapsed-arrival);
-  const leaving=!forest&&elapsed>=departure;
-  const path=leaving?exit:route;
-  const u=clamp01(elapsed/arrival),v=clamp01((elapsed-departure)/3350);
-  // Speed up towards the foreground and brake over the last few metres.
-  const approach=u<.90?(.64*u+.36*u*u):1-(1-u)**2*(26.84-136*(1-u));
-  const distance=forest?length*(reverse?1-u:u):leaving?outLength*v*v*2/(1+v):length*approach;
-  const p=path.getPointAtLength(distance);
-  const dx=path.getPointAtLength(Math.min(leaving?outLength:length,distance+6)).x-path.getPointAtLength(Math.max(0,distance-6)).x;
-  const dir=(reverse?-1:1)*Math.sign(dx||1);
-  const size=forest ? .54:.32+.8*clamp01((p.y-279)/135)+.23*clamp01((p.y-414)/70);
-  const stride=2*Math.PI*elapsed/cadence;
-  const y=p.y+(forest?Math.sin(2*stride)*2:0);
-  const pivot=(pose.turn<.5?1:-1)*(.57+.43*Math.abs(1-2*pose.turn));
-  const facing=!forest&&u===1&&!leaving?pivot:dir*(.45+.55*Math.min(1,Math.abs(dx)/9));
-  node.setAttribute('transform',`translate(${p.x} ${y}) scale(${size*facing} ${size})`);
-  node.setAttribute('opacity',Math.min(1,18*t,14*(1-t)));
-  if(!forest)poseRunner(node,stride,pose);
-  const beamAngle=forest?9*Math.sin(5*Math.PI*t):6+pose.read*10;
-  node.querySelector('.beacon')?.setAttribute('transform','rotate('+(beamAngle+3*Math.cos(stride*2)*(1-pose.stand))+')');
-  if(t===1)node.setAttribute('visibility','hidden');
-  return t<1;
- };
+// Travel times at a normal pace. Approach paths also work in reverse as exits.
+const routeTimes={
+ trail:6200,lower:3350,grove:3300,hillside:7400,backtrack:9200,loop:6200,
+ meadow:7700,ridge:8400,diagonal:7300,shortcut:7100,bypass:8200,forest:10900
+};
+function planRunner(active,random=Math.random,leader=null){
+ const pick=list=>list[Math.floor(random()*list.length)];
+ const freeKits=jerseys.map((_,i)=>i).filter(i=>!active.some(p=>p.kit===i));
+ const speed=leader?leader.speed:.65+.8*random();
+ const kit=pick(freeKits);
+ const beat=(590+105*random())/Math.sqrt(speed);
+ const freeSides=[1,-1].filter(side=>!active.some(p=>p.side===side));
+ const roll=random();
+ let side=0,track,exit,stop=0,reverse=random()<.5;
+ if(leader&&!leader.side){
+  track=leader.track;
+  reverse=leader.reverse;
+ }else if(freeSides.length&&(leader||roll<.4||roll>=.9)){
+  // Reserve opposite sides for two readers, even if they arrive together.
+  side=freeSides.length===1?freeSides[0]:random()<.72?1:-1;
+  const approaches=side===1?['trail','lower']:['hillside','grove'];
+  const lost=!leader&&roll>=.9;
+  track=lost?(side===1?'backtrack':'loop'):pick(approaches);
+  exit=lost?pick(approaches):approaches.find(name=>name!==track);
+  // 2–12 seconds with the map fully open, plus reaching, folding and turning.
+  stop=2670+2000+10000*random()**2;
+  reverse=false;
+ }else{
+  const draw=(roll<.4||roll>=.9) ? .4+.5*random() : roll;
+  track=draw<.6?pick(['shortcut','bypass']):draw<.8?pick(['meadow','ridge','diagonal']):'forest';
+ }
+ const arrival=routeTimes[track]/speed;
+ const duration=arrival+stop+(exit?routeTimes[exit]/speed:0);
+ return {track,exit,side,reverse,speed,kit,beat,arrival,stop,duration};
 }
-// Supporting runners keep their cadence and never switch to the map pose.
-function runThrough(scene,track,index,reverse,duration){
- const path=scene.querySelector('#track-'+track);
- const node=scene.querySelector('.runner'+index);
- const length=path.getTotalLength(),beat=525+Math.random()*165;
+
+// Each runner owns a single SVG node, removed at the end of their route.
+function animateRunner(scene,state,plan){
+ const {track,exit,side,reverse,kit,beat,arrival,stop,duration}=plan;
+ const forest=track==='forest'&&state.lamp;
+ const front=side||track==='bypass';
+ const layer=scene.querySelector(forest?'.forestLights':front?'.trailRunners':'.fieldRunners');
+ layer.insertAdjacentHTML('beforeend',forest?'<g>'+beacon()+'</g>':runner(state,kit));
+ const node=layer.lastElementChild;
+ const light=node.querySelector('.beacon');
+ const measure=name=>{
+  const path=scene.querySelector('#track-'+name);
+  return {path,length:path.getTotalLength()};
+ };
+ const inbound=measure(track),outbound=exit&&measure(exit);
+ const departure=arrival+stop;
  const free=controlPose(-500);
- node.setAttribute('visibility','visible');
  return elapsed=>{
-  const t=clamp01(elapsed/duration),along=reverse?1-t:t;
-  const depth=track==='bypass'||track==='shortcut';
-  const d=length*(depth?along*(.64+.36*along):along);
+  if(elapsed>=duration){node.remove();return false}
+  const leaving=exit&&elapsed>=departure;
+  const pose=side?controlPose(elapsed-arrival,stop):free;
+  const {path,length}=leaving?outbound:inbound;
+  const u=clamp01(elapsed/arrival);
+  let progress=u;
+  if(leaving){
+   const v=(elapsed-departure)/(duration-departure);
+   progress=1-2*v*v/(1+v);
+  }else if(side){
+   // Perspective on the winding trail and a short slowdown at the punch.
+   const t=track==='trail'||track==='backtrack'?u*(.64+.36*u):u;
+   const braking=clamp01((t-.88)/.12);
+   progress=t+.12*braking*braking*(1-braking);
+  }else if(reverse)progress=1-u;
+  const d=length*progress;
   const p=path.getPointAtLength(d);
   const dx=path.getPointAtLength(Math.min(length,d+6)).x-path.getPointAtLength(Math.max(0,d-6)).x;
-  const scale=(.33+.79*clamp01((p.y-279)/135)+.2*clamp01((p.y-414)/70))*(index===2 ? .94:1);
-  const facing=(reverse?-1:1)*Math.sign(dx||1)*(.5+.5*Math.min(1,Math.abs(dx)/9));
+  const dir=(reverse||leaving?-1:1)*Math.sign(dx||1);
+  const scale=forest ? .54 : .32+.8*clamp01((p.y-279)/135)+.23*clamp01((p.y-414)/70);
   const stride=2*Math.PI*elapsed/beat;
-  node.setAttribute('transform',`translate(${p.x} ${p.y}) scale(${scale*facing} ${scale})`);
-  node.setAttribute('opacity',Math.min(1,t*12,(1-t)*12));
-  poseRunner(node,stride,free);
-  node.querySelector('.beacon')?.setAttribute('transform','rotate('+(8+4*Math.sin(stride*2))+')');
-  if(t===1)node.setAttribute('visibility','hidden');
-  return t<1;
+  const y=p.y+(forest?Math.sin(2*stride)*2:0);
+  const pivot=(pose.turn<.5?1:-1)*(.57+.43*Math.abs(1-2*pose.turn));
+  const facing=side&&u===1&&!leaving?side*pivot:dir*(.48+.52*Math.min(1,Math.abs(dx)/8));
+  node.setAttribute('transform','translate('+p.x+' '+y+') scale('+scale*facing+' '+scale+')');
+  node.setAttribute('opacity',Math.min(1,elapsed/450,(duration-elapsed)/550));
+  if(!forest)poseRunner(node,stride,pose);
+  const angle=forest?9*Math.sin(5*Math.PI*u):6+pose.read*10;
+  light?.setAttribute('transform','rotate('+(angle+3*Math.cos(stride*2)*(1-pose.stand))+')');
+  return true;
  };
 }
-// Stagger the starts so that the control remains visible while runners cross.
-function runningGroup(scene,lamp,round){
- const jobs=[];
- const add=(start,create)=>jobs.push({start,create});
- const cross=(delay,track,kit,reverse,ms)=>add(delay,()=>runThrough(scene,track,kit,reverse,ms));
- const direction=Math.random()<.5;
- switch(round%3){
-  case 0:
-   add(0,()=>beginPass(scene,false));
-   cross(450,'meadow',1,direction,7800);
-   cross(5250,'ridge',2,!direction,8350);
-   break;
-  case 1:
-   cross(0,'bypass',4,false,8200);
-   cross(2750,'shortcut',3,true,7100);
-   if(lamp)add(1600,()=>beginPass(scene,true));
-   else cross(5700,'meadow',1,!direction,6900);
-   break;
-  case 2:
-   cross(0,'ridge',2,direction,7800);
-   add(1800,()=>beginPass(scene,false));
-   cross(6400,'shortcut',3,false,6600);
-   break;
- }
- return elapsed=>{
-  for(let i=jobs.length-1;i>=0;i--){
-   const job=jobs[i];
-   if(elapsed<job.start)continue;
-   if(!job.tick)job.tick=job.create();
-   if(!job.tick(elapsed-job.start))jobs.splice(i,1);
+
+// No repeating line-up. The clock stops with the animation, including start delays.
+// Before changing the scenery, let everyone already on screen finish.
+function runningStream(spawn,simulated,random=Math.random){
+ const active=[];
+ const cutoff=simulated?5300+random()*3300:Infinity;
+ let next=0,leader=null,followers=0;
+ return (elapsed,drain)=>{
+  for(let i=active.length-1;i>=0;i--){
+   const job=active[i];
+   if(!job.tick(elapsed-job.start))active.splice(i,1);
   }
-  return jobs.length>0;
+  if(!drain&&elapsed<cutoff&&elapsed>=next&&active.length<6){
+   const plan=planRunner(active,random,leader);
+   active.push({...plan,start:elapsed,tick:spawn(plan)});
+   if(!leader&&random()<.19){
+    leader=plan;
+    followers=!plan.side&&random()<.28?2:1;
+   }
+   if(followers>0){
+    followers--;
+    next=elapsed+1000+random()*600;
+   }else{
+    leader=null;
+    next=elapsed+1000+11000*random()**2.5;
+   }
+  }
+  return active.length>0||(!drain&&elapsed<cutoff);
  };
 }
 // Each set of six passes shows all weather types, three by day and three at night.
@@ -956,13 +985,14 @@ function mountLandscape(){
  let simulated=null;
  const aborter=new AbortController();
  let visible=true,state,rendered='',active=false,frame=0,wait=0,clock=0,pass=null,elapsed=0,last=0;
- let round=0;
+ let drain=false;
  function paint(){
   const now=Date.now();
   const weather=pragueWeather&&now-pragueWeather.at<45*60000?pragueWeather:null;
   const next=simulated||lightAt(new Date(now),weather,preview);
   const key=JSON.stringify(next);
-  if(rendered===key||pass)return;
+  if(rendered===key)return;
+  if(pass){drain=true;return}
   state=next;rendered=key;
   const [paper]=palette(state);
   hero.style.setProperty('--paper',paper);
@@ -991,11 +1021,12 @@ function mountLandscape(){
   if(!last||now-last>=30){
    elapsed+=last?Math.min(100,now-last):0;
    last=now;
-   if(!pass(elapsed)){
+   if(!pass(elapsed,drain)){
+    drain=false;
     pass=null;last=0;elapsed=0;
     if(simulated)simulated=pick(state);
     paint();
-    wait=setTimeout(start,simulated?550:3000+Math.random()*4300);
+    wait=setTimeout(start,simulated?550:350);
     return;
    }
   }
@@ -1004,7 +1035,7 @@ function mountLandscape(){
  function start(){
   if(!active)return;
   if(!pass){
-   pass=runningGroup(scene,state.lamp,round++);
+   pass=runningStream(plan=>animateRunner(scene,state,plan),!!simulated);
   }
   frame=requestAnimationFrame(tick);
  }
@@ -1035,7 +1066,7 @@ function mountLandscape(){
   shuffle.setAttribute('aria-pressed',String(!!simulated));
   shuffle.title=simulated?(preview?'Vrátit původní krajinu':'Vrátit aktuální počasí v Praze'):'Náhodné počasí a střídání dne a noci';
   clearTimeout(wait);cancelAnimationFrame(frame);
-  active=false;pass=null;last=elapsed=0;rendered='';
+  active=false;pass=null;drain=false;last=elapsed=0;rendered='';
   if(simulated)motionEnabled=true;
   visibility();
  },{signal:aborter.signal});
