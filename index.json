@@ -4,7 +4,7 @@
     "name": "Test běháček",
     "date": "2026-12-17",
     "locked": false,
-    "revision": 7,
+    "revision": 8,
     "runs": [
       {
         "id": "2586186d-71a2-4692-a1cb-891d6f472b8e",
@@ -64,6 +64,25 @@
           25
         ],
         "minutes": 0,
+        "note": "",
+        "bonus": 0,
+        "revision": 1
+      },
+      {
+        "id": "1cf49c63-2b59-4b69-a847-c129faa4659d",
+        "name": "Mobilek",
+        "hit": [
+          1,
+          2,
+          11,
+          13,
+          16,
+          17,
+          23,
+          26,
+          28
+        ],
+        "minutes": 5,
         "note": "",
         "bonus": 0,
         "revision": 1
