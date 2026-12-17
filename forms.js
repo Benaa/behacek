@@ -1,0 +1,288 @@
+const modal=$('dialog');
+function dialog(title,content){
+ modal.innerHTML=`<div class="modalhead"><h2 id="modalTitle">${title}</h2>${button(icon('close',22),'close','close','aria-label="Zavřít"')}</div>${content}`;
+ if(!modal.open)modal.showModal();
+ modal.scrollTop=0;
+}
+function toast(txt){
+ $('#toast').textContent=txt;
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>$('#toast').textContent='',3500);
+}
+function save(){
+ if(online)return;
+ events.sort((a,b)=>b.date.localeCompare(a.date));
+ try{localStorage.setItem(key,JSON.stringify(events));storageOK=true}
+ catch{storageOK=false}
+}
+function endEditing(){
+ editingId=null;
+}
+function refresh(txt,id){
+ endEditing();save();modal.close();
+ if(id&&location.hash!=='#'+view+'/'+id) location.hash=view+'/'+id;
+ else render();
+ toast(storageOK?txt:'Změna platí jen do obnovení stránky. Ukládání není dostupné.');
+}
+function rules(){
+ dialog('Jak se počítají body',`<article><h3>Čím vzácnější, tím cennější</h3>
+ <p>Každý samostatný běžec nebo tým má jeden zápis. Cena kontroly je počet zápisů + 1 − počet týmů, které ji našly. Body dostanou jen ti, kteří ji našli.</p>
+ <p>Při 14 týmech má osamělý nález cenu <b>14 bodů</b>. Když kontrolu najde všech 14 týmů, každý získá <b>1 bod</b>.</p>
+ <h3>Pozdní doběh</h3><p>Za prvních 1 až 5 minut dohromady se odečte třetina počtu týmů, zaokrouhlená na celé body, nejméně jeden bod. Každá další minuta stojí stejně.</p>
+ <table><thead><tr><th>Týmů</th><th>Včas</th><th>1–5 min</th><th>6 min</th><th>10 min</th></tr></thead><tbody>${[3,8,14,20].map(n=>`<tr><th>${n}</th>${[0,5,6,10].map(m=>`<td>${-penalty(n,m)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+ <p>Skóre je součet získaných bodů po odečtení penalizace. Týmy se stejným skóre sdílejí pořadí.</p><p class="fine">U starších běhů zachováváme zapsané srážky a bonusy z Excelu.</p></article>`)
+}
+function admin(){
+ dialog('Administrace',`<p class="fine">Bez hesla. Po uzamčení nelze přidávat ani upravovat běhy.</p>${button(icon('plus')+'Nový běháček','new','primary')}
+ <div class="adminlist">${events.map(e=>`<div><div><b>${h(e.name)}</b><small>${dateText(e)}</small></div>
+ <div class="adminActions">${e.archive?'<small>Kronika</small>':button(icon(e.locked?'edit':'lock',16)+(e.locked?'Odemknout':'Uzamknout'),'lock','secondary','data-id="'+e.id+'"')}
+ ${button(icon('trash',16)+'Smazat','delete','remove','data-id="'+e.id+'"')}</div></div>`).join('')}</div>
+ ${online?'':button('Obnovit původní data z Excelu','reset')}`)
+}
+const eventQuestions=[
+ 'Běháček je hodnotná sportovní akce. Opravdu ho chceš vyškrtnout z dějin sportu?',
+ 'Někdo kvůli téhle akci dobrovolně vstal, obul si boty a vyběhl do lesa. A ty to chceš smazat?',
+ 'Co když tam někdo poprvé v životě našel kontrolu dřív než ostatní? Máme mu vzít i tenhle důkaz?',
+ 'Ještě se dá otočit a doběhnout bez penalizace. Opravdu chceš pokračovat směrem ke koši?',
+ 'Cíl! Rozhodčí už drží prst nad stopkami. Má opravdu zmizet celý běháček i se všemi výsledky?'
+];
+const runnerQuestions=[
+ 'Tolik snahy, tolik potu… Nebyla by škoda celý ten výkon smazat?',
+ 'Co když to bloudění byla jen důkladná prohlídka lesa? Opravdu škrtáme i kilometry navíc?',
+ 'A kdo teď vysvětlí těm mokrým ponožkám, že to všechno bylo zbytečné?',
+ 'Poslední kontrola před cílem! Nedáme tomu výsledku ještě šanci doběhnout do síně slávy?',
+ 'Cílová páska je na dosah. Opravdu smazat celý zápis včetně kontrol, zpoždění a poznámky?'
+];
+function confirmDeletion(options,step=0){
+ const {questions,title,target,keep,remove,onKeep,onRemove}=options;
+ const last=step===questions.length-1;
+ dialog(title,`<div class="deleteTarget">${target}</div>
+ <div class="progressLabel">Kontrola ${step+1} z ${questions.length}</div>
+ <div class="checkpoints" aria-hidden="true">${questions.map((_,i)=>`<i class="${i<=step?'passed':''}"></i>`).join('')}</div>
+ <p class="question" id="question">${questions[step]}</p>
+ <div class="deleteActions">${button(keep,'keep','secondary')}
+ ${button(last?remove:(options.proceed??'Pokračovat '+icon('right',16)),'proceed',last?'danger':'primary')}</div>`);
+ const cancel=modal.querySelector('[data-act=keep]');
+ cancel.onclick=onKeep;
+ cancel.setAttribute('aria-describedby','question');
+ cancel.focus({preventScroll:true});
+ const next=modal.querySelector('[data-act=proceed]');
+ next.onclick=()=>{
+  if(!modal.open||!modal.contains(next))return;
+  if(!last){confirmDeletion(options,step+1);return}
+  onRemove();
+ };
+}
+function askDelete(e){
+ if(!e)return;
+ confirmDeletion({
+  questions:eventQuestions,title:'Smazat běháček?',
+  target:`<b>${h(e.name)}</b> · ${dateText(e)}`,
+  keep:'Zachovat běháček',remove:'Ano, smazat běháček',onKeep:admin,
+  async onRemove(){
+   if(!events.includes(e))return;
+   if(online){
+    if(!await sendChange({action:'deleteEvent',eventId:e.id,revision:e.revision}))return;
+   }else events=events.filter(a=>a.id!==e.id);
+   if(event===e)location.hash=view;
+   refresh('Běháček '+e.name+' byl smazán.');
+  }
+ });
+}
+function askDeleteRunner(e,run){
+ if(!run||!isEditing(e)||!e.runs.includes(run))return;
+ const editor=Array.from(modal.children),scroll=modal.scrollTop;
+ confirmDeletion({
+  questions:runnerQuestions,title:'Smazat závodníka?',
+  target:`<b>${h(run.name)}</b><br><small>${h(e.name)} · ${dateText(e)}</small>`,
+  keep:'Zachovat zápis',proceed:'Ano, smazat',remove:'Ano, smazat závodníka',
+  onKeep(){
+   modal.replaceChildren(...editor);
+   modal.scrollTop=scroll;
+   modal.querySelector('[data-act=delete-run]').focus({preventScroll:true});
+  },
+  async onRemove(){
+   if(!events.includes(e)||!isEditing(e)||!e.runs.includes(run))return;
+   if(online){
+    if(!await sendChange({action:'deleteRun',eventId:e.id,id:run.id,revision:run.revision}))return;
+   }else e.runs=e.runs.filter(r=>r!==run);
+   refresh('Zápis „'+run.name+'“ byl smazán.',e.id);
+  }
+ });
+}
+const submit=label=>`<div class="end"><button type="submit" class="primary">${label}</button></div>`;
+function newEvent(){
+ const now=new Date(),date=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+ dialog('Nový běháček',`<form id="new"><label>Místo nebo název<input name="name" required maxlength="80" pattern=".*\\S.*" autofocus placeholder="Např. Frýdlant"></label>
+ <div class="pair"><label>Datum<input required name="date" type="date" value="${date}" max="9999-12-31"></label>
+ <label>Počet kontrol<input name="size" type="number" min="1" max="300" required value="28"></label></div>
+ <p class="fine">Kontroly se očíslují od 1. Zápis se otevře ihned.</p>${submit('Vytvořit běháček')}</form>`)
+}
+function runForm(e,i){
+ if(!e||e.locked)return;
+ if(i!==undefined&&(!isEditing(e)||!e.runs[i]))return;
+ const run=e.runs[i],options=events.filter(a=>!a.locked);
+ dialog(run?'Upravit běh':'Zapsat můj běh',`<form id="run" data-id="${e.id}" data-index="${run?i:''}">
+ ${!run&&options.length>1?`<label>Běháček<select name="race">${options.map(a=>`<option value="${a.id}" ${a.id===e.id?'selected':''}>${h(a.name)} · ${dateText(a)}</option>`).join('')}</select></label>`:`<div class="selected">${h(e.name)} · ${dateText(e)}</div>`}
+ <label>Jméno nebo tým<input required maxlength="80" name="name" pattern=".*\\S.*" value="${h(run?.name)}" placeholder="Jméno nebo přezdívka" ${matchMedia('(max-width: 600px)').matches?'':'autofocus'}></label>
+ <fieldset><legend>Nalezené kontroly <small id="found"></small></legend><div class="checks">${e.controls.map(k=>`<label><input type="checkbox" name="hit" value="${k}" ${run?.hit.includes(k)?'checked':''}><span>${k}</span></label>`).join('')}</div></fieldset>
+ <label>Zpoždění v minutách<input type="number" inputmode="numeric" min="0" max="99999" name="minutes" value="${run?h(run.minutes):0}" ${run&&run.minutes===null?'placeholder="Neznámé"':'required'}></label>
+ ${run?.fixed!=null?`<p class="fine">Původní srážka je ${run.fixed} b. Změnou minut ji přepočítáš podle aktuálních pravidel.</p>`:''}
+ <label>Poznámka (nepovinná)<textarea name="note" rows="2" maxlength="700">${h(run?.note)}</textarea></label>
+ ${online?'<p class="fine">Jméno i poznámka budou veřejné a zůstanou v historii GitHubu i po smazání. Klidně použij přezdívku.</p>':''}
+ ${submit(run?'Uložit změny':'Uložit běh')}
+ ${run?button(icon('trash',16)+'Smazat závodníka','delete-run','remove deleteRunner'):''}</form>`)
+ if(run)modal.querySelector('[data-act=delete-run]').onclick=()=>askDeleteRunner(e,run);
+ updateFound();
+}
+function updateFound(){
+ $('#found').textContent=$$('input[name=hit]:checked').length+' / '+$$('input[name=hit]').length
+}
+const $$=sel=>document.querySelectorAll(sel);
+modal.addEventListener('change',ev=>{
+ const el=ev.target;
+ if(el.name==='hit')updateFound();
+ if(el.name==='race'){
+  const f=new FormData(el.form);
+  runForm(events.find(e=>e.id===el.value));
+  for(const name of ['name','minutes','note'])$('#run').elements[name].value=f.get(name);
+ }
+});
+modal.addEventListener('input',ev=>{if(ev.target.name==='name')ev.target.setCustomValidity('')});
+modal.addEventListener('submit',async ev=>{
+ ev.preventDefault();
+ if(pending||readOnly)return;
+ const form=ev.target,d=new FormData(form),name=d.get('name').trim();
+ if(!name)return;
+ if(form.id==='new'){
+  const id=online?(form.dataset.newId??=crypto.randomUUID()):'b'+Date.now(),date=d.get('date');
+  if(online){
+   if(!await sendChange({action:'create',eventId:id,name,date,size:Number(d.get('size'))}))return;
+  }else events.unshift({id,date,name,controls:Array.from({length:Number(d.get('size'))},(_,i)=>i+1),runs:[],locked:false});
+  endEditing();
+  refresh('Běháček je otevřený.',id);return;
+ }
+ const e=events.find(a=>a.id===form.dataset.id);
+ if(!e||e.locked)return;
+ const existing=form.dataset.index!=='';
+ const i=existing?Number(form.dataset.index):e.runs.length;
+ if(existing&&(!isEditing(e)||!e.runs[i]))return;
+ if(e.runs.some((run,j)=>i!==j&&run.name.toLocaleLowerCase('cs')===name.toLocaleLowerCase('cs'))){
+  const field=form.elements.namedItem('name');
+  field.setCustomValidity('Jméno už je v tabulce. Uprav původní běh nebo jméno odliš.');
+  field.reportValidity();return;
+ }
+ const old=e.runs[i],minutes=d.get('minutes')===''?null:Number(d.get('minutes'));
+ const run={name,minutes,hit:d.getAll('hit').map(Number),note:d.get('note').trim(),bonus:old?.bonus||0};
+ if(old&&old.minutes===minutes)run.fixed=old.fixed;
+ if(online){
+  const id=old?.id??(form.dataset.newId??=crypto.randomUUID());
+  if(!await sendChange({...run,id,action:existing?'edit':'add',eventId:e.id,revision:old?.revision}))return;
+ }else e.runs[i]=run;
+ refresh('Běh je uložený.',e.id);
+});
+document.addEventListener('input',ev=>{
+ if(ev.target.id!=='description'||!isEditing(event))return;
+ if(online){
+  $('#descriptionStatus').textContent=dirtyDescription()?'Změny popisu uložíš tlačítkem Hotovo.':'Odkazy budou klikací.';
+  return;
+ }
+ event.description=ev.target.value;
+ save();
+ $('#descriptionStatus').textContent=storageOK?'Uloženo v tomto prohlížeči.':'Uložení se nezdařilo. Změny platí jen do obnovení stránky.';
+});
+document.addEventListener('click',async ev=>{
+ const el=ev.target.closest('[data-act]');
+ if(!el)return;
+ const {act,id,index,k}=el.dataset;
+ if(pending)return;
+ if(dirtyDescription()&&!['finish-description','edit-controls','jump-description','jump'].includes(act)){
+  feedback('Nejdřív ulož popis tlačítkem Hotovo.');
+  $('#description').focus();return;
+ }
+ const e=events.find(a=>a.id===id);
+ switch(act){
+  case 'reload':location.reload();break;
+  case 'delete':askDelete(e);break;
+  case 'rules':rules();break;
+  case 'jump':$('.detail .listTitle').scrollIntoView();break;
+  case 'add':runForm(e||active());break;
+  case 'edit':runForm(event,Number(index));break;
+  case 'close':modal.close();break;
+  case 'admin':if(editingId){endEditing();render()}admin();break;
+  case 'new':newEvent();break;
+  case 'lock':
+   if(!e||e.archive)return;
+   if(online){
+    if(!await sendChange({action:'lock',eventId:id,locked:!e.locked,revision:e.revision}))return;
+   }else e.locked=!e.locked;
+   endEditing();save();render();admin();toast(events.find(a=>a.id===id).locked?'Zápis uzamčen.':'Zápis otevřen.');break;
+  case 'reset':dialog('Obnovit původní data?',`<p>Všechny místní změny a nové běhy se smažou. Původní soubor Excelu zůstane beze změny.</p><div class="actions">${button('Zrušit','admin')}${button('Obnovit data','confirm','primary')}</div>`);break;
+  case 'confirm':events=structuredClone(initial);endEditing();location.hash=view;refresh('Původní data obnovena.');break;
+  case 'jump-description':
+   if(!isEditing(event))return;
+   $('#description').focus({preventScroll:true});
+   $('.eventInfo').scrollIntoView({block:'center'});
+   break;
+  case 'finish-description':
+   if(online&&!await finishDescription())return;
+   endEditing();render();
+   $('.headline .primary')?.focus({preventScroll:true});
+   break;
+  case 'sort-column':{
+   if(!event)return;
+   const by=el.dataset.by,prev=controlOrder(event);
+   const pref={by,dir:prev.by===by?-prev.dir:by==='number'?1:-1};
+   sortCache.set(event.id,pref);
+   try{localStorage.setItem(sortKey(event.id),JSON.stringify(pref))}catch{}
+   const left=$('.matrix').scrollLeft;
+   render();
+   $('.matrix').scrollTo(left,0);
+   $('.matrix [aria-sort] button').focus({preventScroll:true});
+   break;
+  }
+  case 'edit-controls':{
+   if(!event||event.locked)return;
+   if(online&&!await finishDescription())return;
+   const before=el.getBoundingClientRect().top;
+   if(editingId===event.id)endEditing();
+   else editingId=event.id;
+   const {scrollLeft,scrollTop}=$('.matrix')||{};
+   render();$('.matrix')?.scrollTo(scrollLeft,scrollTop);
+   const control=$('[data-act=edit-controls]');
+   window.scrollBy(0,control.getBoundingClientRect().top-before);
+   control?.focus({preventScroll:true});
+   break;
+  }
+  case 'toggle':
+   if(!isEditing(event))return;
+   const run=event.runs[index],hit=run.hit;
+   const next=hit.includes(+k)?hit.filter(a=>a!==+k):[...hit,+k];
+   if(online){
+    const raceId=event.id;
+    if(!await sendChange({...run,hit:next,action:'edit',eventId:raceId}))return;
+    if(event?.id!==raceId){render();return}
+   }else run.hit=next;
+   save();
+   // Preserve the scroll position inside both axes of the grid.
+   const {scrollLeft,scrollTop}=$('.matrix');
+   render();
+   const current=online?event.runs.findIndex(r=>r.id===run.id):index;
+   const target=$('[data-index="'+current+'"][data-k="'+k+'"]');
+   $('.matrix').scrollTo(scrollLeft,scrollTop);
+   target?.focus({preventScroll:true});
+   toast(storageOK?'Návštěva upravena. Body přepočítány.':'Změna platí jen do obnovení stránky.');break;
+  case 'points':case 'visits':{
+   mode=act;const {scrollLeft,scrollTop}=$('.matrix');render();$('.matrix').scrollTo(scrollLeft,scrollTop);break;
+  }
+ }
+});
+window.addEventListener('hashchange',ev=>{
+ if(dirtyDescription()&&!confirm('Odejít bez uložení popisu?')){history.replaceState(null,'',ev.oldURL);return}
+ modal.close();endEditing();mode='points';render();window.scrollTo(0,0);
+ if(online)loadResults()
+});
+if(!online)window.addEventListener('storage',e=>{if(e.key===key){endEditing();events=read();modal.close();render();toast('Data se změnila v jiném okně.')}})
+render();
+if(online)startSync();
+

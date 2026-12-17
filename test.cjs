@@ -1,0 +1,81 @@
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const source=['data.js','art.js','app.js'].map(file=>fs.readFileSync(file,'utf8')).join('\n');
+const ctx={URL,structuredClone,localStorage:{getItem:()=>null},assert};
+vm.runInNewContext(source+`
+const reference=[
+ [15,50,89,66,40,101,78,59,100,-205,122,126,106,118],
+ [99,68,86,44,54,83,79,84,99,57,113],
+ [31,19,32],[26,23,23],[40,19,38],[27,18,27]
+];
+assert.equal(events.length,11);
+for(const [i,scores] of reference.entries()){
+ const {rows}=score(events[i]);
+ for(const r of rows)assert.equal(r.total,scores[r.i]);
+}
+assert.equal(score(events[5]).rows.filter(r=>r.rank===1).length,2);
+assert.equal(score(events[1]).rows[2].rank,2);
+assert.equal(score(events[1]).rows[3].rank,4);
+const minutes=[0,1,2,3,5,6,7,8,9,10,15,20,30,45,60];
+const units=[0,1,1,1,1,2,3,4,5,6,11,16,26,41,56];
+[1,1,1,2,2,2,3,3,3,4,4,4,5,5,5,6,6,6,7].forEach((base,i)=>{
+ minutes.forEach((m,j)=>assert.equal(penalty(i+2,m),base*units[j]));
+});
+const example={controls:[1,2],runs:[{hit:[1,2],minutes:0},{hit:[1],minutes:6}]};
+assert.equal(score(example).rows[0].total,3);
+assert.equal(score(example).rows[1].total,-1);
+example.runs[1].hit.push(2);
+assert.equal(score(example).rows[0].total,2);
+assert.match(home(),/Zapsat můj běh/);
+assert.doesNotMatch(home(),/Společný běh|data-act="variants"/);
+assert.doesNotMatch(home(),/Vítěz|Průběžně vede|data-filter|Uzamčené|Otevřené|Béňa/);
+assert.ok(linkText('Mapa https://mapy.com/s/test?x=3&y=4.').includes('href="https://mapy.com/s/test?x=3&amp;y=4"'));
+assert.doesNotMatch(linkText('<script>alert(1)</script> javascript:bad'),/<script|href=/);
+assert.ok(linkText('mapy.cz/s/test').includes('href="https://mapy.cz/s/test"'));
+assert.match(detail({...events[1],description:'Sraz u lesa'}),/Sraz u lesa/);
+assert.doesNotMatch(detail({...events[1],description:'Sraz u lesa'}),/edit-description/);
+const bars=detail({...events[0],controls:[1,2,3],runs:[
+ {name:'A',hit:[1,2],minutes:0},{name:'B',hit:[1],minutes:0}
+]});
+assert.ok(bars.includes('class="dataBar visits"><span style="--width:100%">2</span>'));
+assert.ok(bars.includes('class="dataBar visits"><span style="--width:50%">1</span>'));
+assert.ok(bars.includes('class="dataBar visits"><span style="--width:0%">0</span>'));
+assert.ok(bars.includes('class="dataBar price"><span style="--width:100%">3</span>'));
+assert.ok(!bars.includes('NaN%'));
+const race={id:'race',controls:[1,2,3,4],runs:[{name:'Alfa',hit:[1,3]},{name:'Beta',hit:[1,4]}]};
+const orderFor=(by,dir=1,display='points')=>sortControls(race,score(race).values,{by,dir},display).join(',');
+assert.equal(orderFor('price',-1),'2,3,4,1');
+assert.equal(orderFor('visits',-1),'1,3,4,2');
+assert.equal(orderFor('team:Alfa',-1),'3,1,2,4');
+assert.equal(orderFor('team:Alfa',-1,'visits'),'1,3,2,4');
+assert.equal(orderFor('number',-1),'4,3,2,1');
+assert.equal(race.controls.join(','),'1,2,3,4');
+sortCache.set(race.id,{by:'visits',dir:-1});
+assert.equal(controlOrder(race).by,'visits');
+assert.equal(controlOrder(events[0]).by,'number');
+assert.equal(sortHeading(controlOrder(race),'visits','Našlo').includes('aria-sort="descending"'),true);
+assert.ok(footer(events[0]).includes('data-act="edit-controls"'));
+assert.ok(!footer(events[1]).includes('data-act="edit-controls"'));
+const empty={...events[0],runs:[],description:'Mapa trasy'};
+assert.match(detail(empty),/Mapa trasy/);
+assert.match(detail(empty),/data-act="edit-controls"/);
+editingId=empty.id;
+assert.match(detail(empty),/id="description"/);
+editingId=null;
+for(const e of events){
+ assert.ok(row(e).includes(e.name));
+ const page=detail(e);
+ assert.doesNotMatch(page,/data-act="edit"|<th>Úpravy|id="description"|Přidat popis|Upravit popis|Návštěvy upravíš/);
+ assert.equal(page.includes('data-act="add"'),!e.locked);
+ assert.equal(page.includes('data-act="edit-controls"'),!e.locked);
+ assert.equal(page.includes('data-act="toggle"'),false);
+ editingId=e.id;
+ assert.equal(detail(e).includes('data-act="edit"'),!e.locked);
+ assert.equal(detail(e).includes('<th>Úpravy</th>'),!e.locked);
+ assert.equal(detail(e).includes('id="description"'),!e.locked);
+ assert.equal(detail(e).includes('data-act="toggle"'),!e.locked);
+ editingId=null;
+}
+`,ctx);
+console.log('OK: 37 scores, 285 penalties, visits, ties, control sorting, footer and read-only controls.');

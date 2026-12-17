@@ -1,0 +1,9 @@
+*.xlsx
+data.js
+/index.html
+seed/
+.dev.vars*
+.env*
+.wrangler/
+node_modules/
+__pycache__/
