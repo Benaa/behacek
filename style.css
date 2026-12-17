@@ -34,11 +34,15 @@ nav .plain{color:var(--sub)}nav .plain:hover{color:var(--accent)}
 footer .weatherSource{display:inline;text-decoration:underline;text-underline-offset:2px}
 .scenery .precip{animation:weatherFall 8s linear infinite}
 .scenery .precip:has(.drops){animation-duration:1.1s}
-.scenery.paused .precip{animation-play-state:paused}
+.scenery .lightning{animation:lightning 5.2s ease-out infinite}
+@keyframes lightning{0%,23%,100%{opacity:0}4%,9%{opacity:1}}
+.scenery.paused .precip,.scenery.paused .lightning{animation-play-state:paused}
 @keyframes weatherFall{to{transform:translate(-50px,465px)}}
-.hero .motion{position:absolute;left:8px;bottom:3px;width:42px;height:42px;z-index:2;border-radius:50%}
-.hero .motion svg{width:28px;height:28px;border-radius:50%;padding:6px;color:white;background:#09233599}
-.hero .motion:hover svg,.hero .motion:focus-visible svg{background:#092335}
+.hero :is(.motion,.shuffle){position:absolute;left:7px;bottom:2px;width:44px;height:44px;z-index:2;border-radius:50%}
+.hero .shuffle{left:51px}
+.hero :is(.motion,.shuffle) svg{width:30px;height:30px;border-radius:50%;padding:6px;color:white;background:#092335a8}
+.hero :is(.motion,.shuffle):is(:hover,:focus-visible) svg{background:#092335}
+.hero .shuffle[aria-pressed=true] svg{background:#cd3b0a;box-shadow:0 0 0 2px #fff}
 .scenery,.scenery:after{position:absolute;inset:0;z-index:-1}
 .scenery svg{width:100%;height:100%}
 .hero .scenery:after{content:"";z-index:1;background:linear-gradient(90deg,var(--paper) 0%,var(--paper) 18%,color-mix(in srgb,var(--paper) 72%,transparent) 32%,transparent 53%)}

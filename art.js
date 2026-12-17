@@ -115,30 +115,31 @@ function palette(state){
  let colors=base.map((v,i)=>toned?blend(v,toned[i],state.dark?(i===7&&state.season==='zima' ? .73:.97):i<3 ? .94:.77):v);
  const dull=(state.weather?.cloud||0)*(state.dark ? .32:.68);
  colors=colors.map((v,i)=>blend(v,state.dark?'#213047':i<3?'#bacbd3':'#647881',i<3?dull:dull*.46));
+ if(state.weather?.kind==='bouřka'){
+  colors=colors.map((c,i)=>i===0?c:blend(c,i===2?'#777897':'#232947',state.dark ? .32 : i===1 ? .79 : .47));
+ }
  return colors;
 }
 function pinHead(){
- return `  <circle r="50" fill="#fffdf3"/>
-  <g transform="rotate(90)">
-  <circle r="45" fill="#ff511c"/>
-  <path d="M0 0L-32 31.6A45 45 0 0 1 32 -31.6Z" fill="white"/>
-  <path d="M0 0L32 31.6A45 45 0 0 0 32 -31.6Z" fill="#f3f4ed"/>
-  <path d="M0 0L32 -31.6A45 45 0 0 0 -32 -31.6Z" fill="#ff6222"/>
-  </g>
-  <path d="M0 -45A45 45 0 0 1 0 45Z" fill="#742209" opacity=".12"/>
-  <path d="M-32 -19Q-20 -39 3 -38" fill="none" stroke="#fff" opacity=".58" stroke-width="5" stroke-linecap="round"/>`;
+ return '<circle r="43.5" fill="none" stroke="#e50020" stroke-width="13"/>';
 }
 function mapPin(){
  return `<g transform="translate(1183 318)">
   <ellipse cx="9" cy="93" rx="29" ry="5" fill="#05172c" opacity=".28"/>
-  <path d="M-4 30H4L1 94H-1Z" fill="#253041"/><path d="M-2 34H0V91Z" fill="#fffae8"/>
-  <circle cy="3" r="52" fill="#0b182c" opacity=".24"/>
+  <path d="M-4 45H4L1 94H-1Z" fill="#253041"/><path d="M-2 47H0V91Z" fill="#fffae8"/>
   ${pinHead()}
  </g>`;
 }
 // Each route is drawn in the same coordinate system as the terrain.
 const trailRoute='M1088 279 C1024 304 806 308 951 345 C1032 366 1092 379 1123 414';
 const exitRoute='M1123 414 C1100 437 939 445 794 484';
+// The crossing paths lie behind the pin. The shortcut leaves the bend early.
+const runTracks={
+ meadow:'M586 361 C755 380 797 337 939 355 S1172 339 1394 352',
+ ridge:'M624 335 Q778 301 876 320 T1086 304 Q1218 325 1390 316',
+ shortcut:'M1088 279 C1024 304 806 308 951 345 C990 365 922 387 820 403 Q727 421 605 404',
+ bypass:'M1088 279 C1024 304 806 308 951 345 C1020 366 1130 393 1080 414 C1040 440 910 457 817 490'
+};
 const forestRoute='M1390 289 Q1285 255 1180 274 T980 277 Q908 242 823 278 T593 299';
 function beacon(){
  return `<g class="beacon">
@@ -147,27 +148,56 @@ function beacon(){
   <circle r="34" fill="url(#aura)"/><circle r="5.6" fill="#ffffdb"/>
  </g>`;
 }
-function runner(lamp){
- return `<g class="traveller" visibility="hidden">
+const jerseys=[
+ ['#ff521b','#c53318','#293854','#485577'],
+ ['#1667cb','#134288','#4882be','#204890'],
+ ['#ffe24b','#e89d12','#e9ba36','#b07616'],
+ ['#bf2a78','#871a63','#ce629f','#742861'],
+ ['#14bfa5','#097d76','#23a59f','#176771']
+];
+function runnerOutfit({season,weather}){
+ const temp=weather?.temp;
+ const wet=weather?.kind==='déšť'||weather?.kind==='bouřka';
+ const cold=season==='zima'||weather?.kind==='sněžení'||temp<=5;
+ const shorts=!cold&&(Number.isFinite(temp)?temp>=16:season==='leto');
+ return {cold,wet,shorts};
+}
+function runner(state,index=0){
+ const {lamp}=state;
+ const {cold,wet,shorts}=runnerOutfit(state);
+ const kit=jerseys[index],shirt=kit[lamp?2:0],sleeve=kit[lamp?3:1];
+ const jacket=wet||cold,covered=jacket||!shorts;
+ const trim=lamp?'#feffab':'#fff8d3';
+ const headwear=cold?`<g class="beanie">
+    <path d="M-3 -33Q-5 -47 5 -48Q16 -48 17 -36L12 -34L-3 -30Z" fill="${kit[0]}"/>
+    <path d="M-2 -40Q6 -44 15 -41" stroke="${trim}" stroke-width="2.3"/>
+    <circle cx="4" cy="-49" r="4.3" fill="${kit[0]}"/>
+    <path d="M-2 -33L15 -36" stroke="${kit[1]}" stroke-width="5.6"/>
+   </g>`:wet?`<path class="hood" d="M-6 -23Q-10 -40 5 -43Q15 -44 20 -36L8 -35Q1 -32 6 -23Z" fill="${kit[0]}" stroke="${sleeve}" stroke-width="2"/>`:
+   `<path d="M1 -35L16 -36" stroke="${shirt}" stroke-width="3"/>`;
+ return `<g class="${index?'passing runner'+index:'traveller'}" visibility="hidden">
   <ellipse rx="23" ry="3" opacity=".26" fill="#08182d"/>
   <g class="stride" fill="none" stroke-linecap="round" stroke-linejoin="round">
-   <path data-limb="backArm" stroke="#7d362a" stroke-width="5"/>
-   <path data-limb="backLeg" stroke="#1b3049" stroke-width="7"/>
+   <path data-limb="backArm" stroke="${covered?sleeve:'#bb704a'}" stroke-width="${covered?6.6:5}"/>
+   <path data-limb="backLeg" stroke="${shorts?'#bc704a':'#1b3049'}" stroke-width="${shorts?5.8:7}"/>
+   ${shorts?'<path data-limb="backShorts" stroke="#253958" stroke-width="10" stroke-linecap="butt"/><path data-limb="backSock" stroke="#dbdfd2" stroke-width="6.3"/>':''}
    <path data-limb="backShoe" stroke="#ffd484" stroke-width="4.6"/>
-   <path data-limb="leg" stroke="#102039" stroke-width="7.5"/>
+   <path data-limb="leg" stroke="${shorts?'#f4af79':'#102039'}" stroke-width="${shorts?6.2:7.5}"/>
+   ${shorts?'<path data-limb="shorts" stroke="#12233d" stroke-width="11.5" stroke-linecap="butt"/><path data-limb="sock" stroke="#fffbed" stroke-width="6.8"/>':''}
    <path data-limb="shoe" stroke="#ff6424" stroke-width="5"/>
    <g class="upperBody">
-   <path d="M-6 2L-3 -19Q0 -28 10 -24L9 -10L6 3Z" fill="${lamp?'#293854':'#ff521b'}"/>
-   <path d="M-5 -3L7 -7" stroke="#fff8d3" stroke-width="3"/>
+   <path d="${jacket?'M-8 3L-6 -18Q-1 -31 10 -24L11 -11L8 4Z':'M-6 2L-3 -19Q0 -28 10 -24L9 -10L6 3Z'}" fill="${shirt}"/>
+   <path d="M-5 -3L7 -7" stroke="${trim}" stroke-width="3"/>
    <path d="M4 -22L7 -27" stroke="#9e553d" stroke-width="5"/>
+   ${jacket?'<path d="M0 -24L9 -25" stroke="'+kit[0]+'" stroke-width="5.5"/><path d="M8 -19L6 -3" stroke="#fffece" opacity=".84" stroke-width="1.6"/>':''}
    <g class="gaze">
    <path d="M2 -32Q3 -41 13 -36L16 -29H14Q14 -21 7 -25Z" fill="#f3ab76"/>
    <path d="M1 -29Q-3 -40 9 -40Q15 -40 15 -34L6 -33L5 -28Z" fill="#122137"/>
-   <path d="M1 -35L17 -36" stroke="${lamp?'#ddf5c5':'#ff611c'}" stroke-width="3"/>
-   ${lamp?'<g transform="translate(16 -35)">'+beacon()+'</g>':''}
+   ${headwear}
+   ${lamp?'<path d="M0 -34L16 -35" stroke="#ddf5c5" stroke-width="2.5"/><g transform="translate(16 -35)">'+beacon()+'</g>':''}
    </g></g>
-   <path data-limb="arm" stroke="#ed9963" stroke-width="5.4"/>
-   <path data-limb="sleeve" stroke="${lamp?'#485577':'#c53318'}" stroke-width="7"/>
+   <path data-limb="arm" stroke="${covered?kit[0]:'#ed9963'}" stroke-width="${covered?6.7:5.4}"/>
+   <path data-limb="sleeve" stroke="${sleeve}" stroke-width="${jacket?8.6:7}"/>
    <g class="map" opacity="0" stroke-linejoin="round">
     <path d="M-15 -9L-5 -7L5 -10L15 -8V9L5 7L-5 10L-15 8Z" fill="#fffdf3" stroke="#b69465" stroke-width="1"/>
     <path d="M-14 -7L-8 -5L-9 1L-14 4ZM5 -9L14 -7V-2L9 -4L5 -1Z" fill="#8fc069"/>
@@ -175,7 +205,7 @@ function runner(lamp){
     <path d="M-12 4L-4 -3L4 3L12 -4" stroke="#b42865" stroke-width="1.3"/>
     <circle cx="4" cy="3" r="2.7" stroke="#b42865" stroke-width="1.3"/>
    </g>
-   <circle class="hand" r="3" fill="#ffc093"/>
+   <circle class="hand" r="${cold?3.7:3}" fill="${cold?kit[0]:'#ffc093'}"/>
   </g></g>`;
 }
 function valley(state){
@@ -197,6 +227,7 @@ function valley(state){
  <linearGradient id="slope" x2="0" y2="1"><stop stop-color="${grass}"/><stop offset="1" stop-color="${blend(grass,wood,winter ? .24:.5)}"/></linearGradient>
  <radialGradient id="halo"><stop stop-color="${skyLight}" stop-opacity=".62"/><stop offset="1" stop-color="${skyLight}" stop-opacity="0"/></radialGradient>
  ${cone}
+ ${Object.entries(runTracks).map(([id,d])=>'<path id="track-'+id+'" d="'+d+'"/>').join('')}
  <path id="trailMotion" d="${trailRoute}"/><path id="exitMotion" d="${exitRoute}"/><path id="forestMotion" d="${forestRoute}"/>
  </defs><rect width="1500" height="330" fill="url(#horizon)"/>`;
  if(dark)b+=`<g fill="#fffdf3" opacity="${1-cloud}">${seq(138,()=>{
@@ -207,11 +238,18 @@ function valley(state){
  <circle r="${dark?122:187}" fill="url(#halo)"/>
  ${dark?'<path d="M12 -39A41 41 0 1 0 38 16A36 36 0 0 1 12 -39" fill="#fff6d6"/>':
  `<circle r="${winter?44:54}" fill="${sun}"/>`}</g>`;
- const cloudTone=dark?'#8a9eb8':period==='den'?'#fffdf4':'#ffd9b1';
+ const storm=weather?.kind==='bouřka';
+ const cloudTone=storm?(dark?'#4c5775':'#687894'):dark?'#8a9eb8':period==='den'?'#fffdf4':'#ffd9b1';
  b+=`<g opacity="${.28+cloud*.48}">${seq(Math.round(cloud*19),i=>{
   const x=Math.round(600+cr()*930),y=Math.round(24+cr()*157);
   return `<path fill="${i%3===0?blend(cloudTone,sky,.52):cloudTone}" transform="translate(${x} ${y}) scale(${(.46+cr()*.74+cloud*.79).toFixed(2)} ${(.5+cloud*1.6).toFixed(2)})" d="M-91 0Q-73 -6 -54 -5Q-46 -15 -19 -12Q-5 -29 23 -15Q42 -18 50 -7Q77 -6 99 0Z"/>`
  })}</g>`;
+ // A distant fork over the ridge, without full-screen flashes.
+ if(storm)b+=`<g class="lightning" fill="none" stroke="#fff5ce" stroke-linejoin="round">
+ <path d="M1085 97L1066 127L1075 124L1044 157L1059 153L1016 217" stroke="#c7dafe" stroke-width="9" opacity=".18"/>
+ <path d="M1085 97L1066 127L1075 124L1044 157L1059 153L1016 217" stroke-width="2.8"/>
+ <path d="M1064 135L1080 148L1076 153L1102 177M1044 157L1024 169L1013 188" stroke-width="1.3"/>
+ </g>`;
  const ridge=(x,j)=>[203,245,281,325][j]+[26,29,25,31][j]*Math.sin(.009*x+4.5+j*2.9)+Math.cos(.018*x+j)*9+Math.max(0,800-x)*.24;
  [far,mid,hill,wood].forEach((color,j)=>{
   let edge='M0 470';
@@ -244,6 +282,7 @@ function valley(state){
    (!dark&&i%3===0?`<circle cx="${x}" cy="${y-8}" r="2.1" fill="${flowers}"/>`:'')
  });
  if(!dark&&cloud<.75)b+=seq(4,i=>path(`M${759+i*29} ${110+Math.sin(i*1.6)*15-i*7}q8 0 11 5q2 -6 11 -8q-8 4 -10 12q-6 -7 -12 -9`,wood));
+ b+=runner(state,2)+runner(state,1)+runner(state,3);
  b+=path('M1096 470Q1238 382 1310 370Q1440 336 1500 203V470Z',ink);
  b+=path('M0 470V260Q460 244 802 470Z',ink);
  function spruce(x,y,h){
@@ -268,9 +307,9 @@ function valley(state){
    </g>`;
   }
  }
- b+=mapPin()+runner(lamp);
+ b+=runner(state,4)+mapPin()+runner(state);
  if(rain||snow){
-  const count=snow?118:190;
+  const count=snow?150:storm?310:205;
   b+=`<g class="precip" fill="#ffffff" opacity="${snow ? .87:.5}">${seq(2,j=>`<g class="fall ${snow?'flakes':'drops'}" transform="translate(0 ${-465*j})">${seq(count,()=>{
    const x=510+Math.round(r()*1090),y=Math.round(r()*465);
    return snow?`<circle cx="${x}" cy="${y}" r="${1+Math.round(r()*1.7)}"/>`:`<path d="M${x} ${y}l-5 14" stroke="#e1f4ff" stroke-width="1.7"/>`
@@ -306,6 +345,7 @@ function poseRunner(node,phase,pose){
  map.setAttribute('opacity',read);
  transform('.map','translate('+(11+12*read)+' '+(-1-10*read)+') rotate('+(-12+4*read*swing)+') scale('+(.16+.84*read)+')');
  const limb=(name,d)=>node.querySelector('[data-limb="'+name+'"]').setAttribute('d',d);
+ const shorts=node.querySelector('[data-limb="shorts"]');
  const move=(point,angle,length)=>[point[0]+Math.sin(angle)*length,point[1]+Math.cos(angle)*length];
  for(const sign of [-1,1]){
   const front=sign===1,theta=.28+.79*swing*sign;
@@ -314,6 +354,11 @@ function poseRunner(node,phase,pose){
   const knee=mix(kneeRun,[3+4*sign,17],stand);
   const ankle=mix(move(kneeRun,shin,18),[8*sign,33],stand);
   limb(front?'leg':'backLeg','M0 0L'+knee+'L'+ankle);
+  if(shorts){
+   // The hem follows the thigh while the sock follows the shin.
+   limb(front?'shorts':'backShorts','M0 -1L'+mix([0,0],knee,.61));
+   limb(front?'sock':'backSock','M'+mix(knee,ankle,.77)+'L'+ankle);
+  }
   limb(front?'shoe':'backShoe','M'+ankle+'l7 '+(shin<-.85?4-3*stand:1));
   const arm=-.32-.86*swing*sign;
   const elbowRun=move([4,-20],arm,13);
@@ -370,6 +415,86 @@ function beginPass(scene,forest){
   return t<1;
  };
 }
+// Supporting runners keep their cadence and never switch to the map pose.
+function runThrough(scene,track,index,reverse,duration){
+ const path=scene.querySelector('#track-'+track);
+ const node=scene.querySelector('.runner'+index);
+ const length=path.getTotalLength(),beat=525+Math.random()*165;
+ const free=controlPose(-500);
+ node.setAttribute('visibility','visible');
+ return elapsed=>{
+  const t=clamp01(elapsed/duration),along=reverse?1-t:t;
+  const depth=track==='bypass'||track==='shortcut';
+  const d=length*(depth?along*(.64+.36*along):along);
+  const p=path.getPointAtLength(d);
+  const dx=path.getPointAtLength(Math.min(length,d+6)).x-path.getPointAtLength(Math.max(0,d-6)).x;
+  const scale=(.33+.79*clamp01((p.y-279)/135)+.2*clamp01((p.y-414)/70))*(index===2 ? .94:1);
+  const facing=(reverse?-1:1)*Math.sign(dx||1)*(.5+.5*Math.min(1,Math.abs(dx)/9));
+  const stride=2*Math.PI*elapsed/beat;
+  node.setAttribute('transform',`translate(${p.x} ${p.y}) scale(${scale*facing} ${scale})`);
+  node.setAttribute('opacity',Math.min(1,t*12,(1-t)*12));
+  poseRunner(node,stride,free);
+  node.querySelector('.beacon')?.setAttribute('transform','rotate('+(8+4*Math.sin(stride*2))+')');
+  if(t===1)node.setAttribute('visibility','hidden');
+  return t<1;
+ };
+}
+// Stagger the starts so that the control remains visible while runners cross.
+function runningGroup(scene,lamp,round){
+ const jobs=[];
+ const add=(start,create)=>jobs.push({start,create});
+ const cross=(delay,track,kit,reverse,ms)=>add(delay,()=>runThrough(scene,track,kit,reverse,ms));
+ const direction=Math.random()<.5;
+ switch(round%3){
+  case 0:
+   add(0,()=>beginPass(scene,false));
+   cross(450,'meadow',1,direction,7800);
+   cross(5250,'ridge',2,!direction,8350);
+   break;
+  case 1:
+   cross(0,'bypass',4,false,8200);
+   cross(2750,'shortcut',3,true,7100);
+   if(lamp)add(1600,()=>beginPass(scene,true));
+   else cross(5700,'meadow',1,!direction,6900);
+   break;
+  case 2:
+   cross(0,'ridge',2,direction,7800);
+   add(1800,()=>beginPass(scene,false));
+   cross(6400,'shortcut',3,false,6600);
+   break;
+ }
+ return elapsed=>{
+  for(let i=jobs.length-1;i>=0;i--){
+   const job=jobs[i];
+   if(elapsed<job.start)continue;
+   if(!job.tick)job.tick=job.create();
+   if(!job.tick(elapsed-job.start))jobs.splice(i,1);
+  }
+  return jobs.length>0;
+ };
+}
+// Each set of six passes shows all weather types, three by day and three at night.
+function weatherShuffle(random=Math.random){
+ const options=[
+  ['jasno','leto',0,24],['polojasno','jaro',.34,17],['mlha','podzim',1,7],
+  ['déšť','jaro',.87,10],['bouřka','leto',1,19],['sněžení','zima',.72,-2]
+ ];
+ let remaining=[],periods=[];
+ const take=list=>list.splice(Math.floor(random()*list.length),1)[0];
+ return previous=>{
+  if(!remaining.length){
+   remaining=options.slice();
+   periods=['den','den','den','noc','noc','noc'];
+  }
+  const eligible=remaining.filter(item=>item[0]!==previous?.weather?.kind);
+  const choice=take(eligible.length?eligible:remaining.slice());
+  remaining.splice(remaining.indexOf(choice),1);
+  const [kind,season,cloud,temp]=choice,period=take(periods);
+  const light=lightAt(new Date(),null,season+'-'+period);
+  if(!light.dark)light.progress=.17+random()*.66;
+  return {...light,weather:{kind,cloud,temp:temp-(light.dark?5:0)}};
+ };
+}
 let releaseLandscape=()=>{},motionEnabled=true;
 function mountLandscape(){
  releaseLandscape();
@@ -379,13 +504,16 @@ function mountLandscape(){
  const raw=new URLSearchParams(location.search).get('krajina')||'';
  const preview=/^(jaro|leto|podzim|zima)-(rano|den|vecer|noc)$/.test(raw)?raw:'';
  const motion=hero.querySelector('.motion');
+ const shuffle=hero.querySelector('.shuffle');
+ const pick=weatherShuffle();
+ let simulated=null;
  const aborter=new AbortController();
  let visible=true,state,rendered='',active=false,frame=0,wait=0,clock=0,pass=null,elapsed=0,last=0;
- let nextForest=false;
+ let round=0;
  function paint(){
   const now=Date.now();
   const weather=pragueWeather&&now-pragueWeather.at<45*60000?pragueWeather:null;
-  const next=lightAt(new Date(now),weather,preview);
+  const next=simulated||lightAt(new Date(now),weather,preview);
   const key=JSON.stringify(next);
   if(rendered===key||pass)return;
   state=next;rendered=key;
@@ -398,7 +526,7 @@ function mountLandscape(){
   if(!visible||document.hidden)return;
   paint();
   // No location permission, cookies, names or race data go to the weather service.
-  if(preview||!online||Date.now()<weatherCheck)return;
+  if(simulated||preview||!online||Date.now()<weatherCheck)return;
   weatherCheck=Date.now()+5*60000;
   try{
    const res=await fetch(weatherURL,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(7000)});
@@ -417,8 +545,10 @@ function mountLandscape(){
    elapsed+=last?Math.min(100,now-last):0;
    last=now;
    if(!pass(elapsed)){
-    pass=null;last=0;elapsed=0;paint();
-    wait=setTimeout(start,11500+Math.random()*17500);
+    pass=null;last=0;elapsed=0;
+    if(simulated)simulated=pick(state);
+    paint();
+    wait=setTimeout(start,simulated?550:3000+Math.random()*4300);
     return;
    }
   }
@@ -427,8 +557,7 @@ function mountLandscape(){
  function start(){
   if(!active)return;
   if(!pass){
-   pass=beginPass(scene,state.lamp&&nextForest);
-   nextForest=!nextForest;
+   pass=runningGroup(scene,state.lamp,round++);
   }
   frame=requestAnimationFrame(tick);
  }
@@ -444,7 +573,7 @@ function mountLandscape(){
   if(play===active)return;
   active=play;
   clearTimeout(wait);cancelAnimationFrame(frame);last=0;
-  if(active)wait=setTimeout(start,pass?0:1000+Math.random()*750);
+  if(active)wait=setTimeout(start,pass?0:simulated?250:1000+Math.random()*750);
  }
  paint();
  const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;visibility()});
@@ -452,6 +581,15 @@ function mountLandscape(){
  document.addEventListener('visibilitychange',visibility,{signal:aborter.signal});
  motion.addEventListener('click',()=>{
   motionEnabled=!motionEnabled;
+  visibility();
+ },{signal:aborter.signal});
+ shuffle.addEventListener('click',()=>{
+  simulated=simulated?null:pick(state);
+  shuffle.setAttribute('aria-pressed',String(!!simulated));
+  shuffle.title=simulated?(preview?'Vrátit původní krajinu':'Vrátit aktuální počasí v Praze'):'Náhodné počasí a střídání dne a noci';
+  clearTimeout(wait);cancelAnimationFrame(frame);
+  active=false;pass=null;last=elapsed=0;rendered='';
+  if(simulated)motionEnabled=true;
   visibility();
  },{signal:aborter.signal});
  clock=setInterval(refresh,60000);

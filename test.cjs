@@ -27,9 +27,50 @@ for(const season of seasons)for(const period of ['rano','den','vecer','noc']){
  assert.doesNotMatch(picture,/NaN|undefined|Infinity/);
  assert.equal(picture.includes('class="forestLight"'),period==='vecer'||period==='noc');
 }
+assert.equal((valley(at('2026-07-12T11:00Z')).match(/class="passing runner/g)||[]).length,4);
+assert.equal(pinHead(),'<circle r="43.5" fill="none" stroke="#e50020" stroke-width="13"/>');
+assert.ok(!mapPin().includes('r="52"'));
+for(const [season,temp,kind,beanie,shorts,hood] of [
+ ['zima',2,'jasno',true,false,false],
+ ['leto',27,'jasno',false,true,false],
+ ['podzim',3,'mlha',true,false,false],
+ ['jaro',19,'déšť',false,true,true],
+ ['leto',12,'bouřka',false,false,true],
+ ['podzim',9,'sněžení',true,false,false]
+]){
+ const person=runner({season,weather:{temp,kind},lamp:true});
+ assert.equal(person.includes('class="beanie"'),beanie);
+ assert.equal(person.includes('data-limb="shorts"'),shorts);
+ assert.equal(person.includes('class="hood"'),hood);
+ assert.ok(person.includes('class="beacon"'));
+}
+assert.ok(runner({season:'zima'}).includes('class="beanie"'));
+assert.ok(runner({season:'leto'}).includes('data-limb="shorts"'));
+for(const [kind,detail] of [['déšť','fall drops'],['sněžení','fall flakes'],['bouřka','class="lightning"']]){
+ const picture=valley({...at('2026-07-12T11:00Z'),weather:{kind,cloud:1}});
+ assert.ok(picture.includes(detail));
+}
 assert.ok(logo().includes(pinHead())&&mapPin().includes(pinHead()));
 assert.doesNotMatch(home(),/skyCredit|Praha ·/);
 assert.equal(motionEnabled,true);
+assert.match(home(),/class="shuffle"[^>]+aria-pressed="false"/);
+const chooseWeather=weatherShuffle(randomFor(182));
+let previousWeather;
+for(let batch=0;batch<8;batch++){
+ const kinds=new Set();
+ let nights=0;
+ for(let j=0;j<6;j++){
+  const scene=chooseWeather(previousWeather);
+  assert.ok(scene.weather.kind!==previousWeather?.weather.kind);
+  assert.equal(scene.lamp,scene.dark);
+  assert.ok(scene.period==='den'||scene.period==='noc');
+  kinds.add(scene.weather.kind);
+  if(scene.dark)nights++;
+  previousWeather=scene;
+ }
+ assert.equal(kinds.size,6);
+ assert.equal(nights,3);
+}
 assert.equal(controlPose(-350).stand,0);
 assert.equal(controlPose(600).touch,1);
 assert.equal(controlPose(600).read,0);

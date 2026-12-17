@@ -4,7 +4,9 @@ Vybraná varianta je **01 Krajina**. [Veřejný web](https://benaa.github.io/beh
 
 ## Úvodní krajina
 
-Roční období odpovídá kalendářním měsícům v Praze. Slunce během dne přechází po oblouku od východu k západu. Ráno a večer se mění barvy, v noci se objeví měsíc. Běžec po cestě doběhne ke kontrole, rukou se dotkne špendlíku, zkontroluje mapu a pokračuje dál. Za šera a v noci střídá cestu s průběhem čelovky mezi stromy. Animace se spouští automaticky. Tlačítkem vlevo dole ji lze pozastavit a znovu spustit.
+Roční období odpovídá kalendářním měsícům v Praze. Slunce během dne přechází po oblouku od východu k západu. Ráno a večer se mění barvy, v noci se objeví měsíc. Skupiny běžců se střídají na cestě a na louce. Někteří zastaví u červeného kroužku a čtou mapu, jiní kontrolu minou. Oblečení se mění podle ročního období, teploty a srážek. Večer a v noci mají běžci čelovky.
+
+Animace se spouští automaticky. Tlačítko pauzy vlevo dole pozastaví i střídání scén. Sousední tlačítko se zkříženými šipkami spustí náhodné počasí a denní nebo noční světlo. Po každé skupině běžců se scéna změní. Další stisk obnoví pražské podmínky nebo původní ukázku z adresy. Volba platí jen pro aktuální zobrazení úvodní stránky.
 
 Veřejná úvodní stránka si z [Open-Meteo](https://open-meteo.com/) načítá počasí a časy východu a západu pro Prahu. Používá pevné souřadnice města. Prohlížeč kontaktuje službu přímo bez požadavku na polohu návštěvníka. Dotaz se při viditelné krajině obnovuje po 15 minutách, po chybě nejdřív za 5 minut. Bez čerstvých údajů běží místní výpočet podle data a polohy Prahy. Zápisy ani vlastní fotografie závodů na počasí nezávisejí. Místní náhled zůstává bez síťových dotazů.
 
