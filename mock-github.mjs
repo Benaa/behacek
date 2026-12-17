@@ -17,6 +17,7 @@ export function mockGithub(){
   const repo='https://api.github.com/repos/Benaa/behacek/'
   globalThis.fetch=async (url,opt)=>{
     assert.ok(url.startsWith(repo))
+    assert.equal(opt.redirect,'manual')
     assert.equal(opt.headers.Authorization,'Bearer simulated')
     const path=url.slice(repo.length),data=opt.body?JSON.parse(opt.body):null
     if(path==='git/ref/heads/results')return Response.json({object:{sha:head}})

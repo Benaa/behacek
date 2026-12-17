@@ -1,7 +1,7 @@
 {
   "name": "behacek",
   "main": "worker.mjs",
-  "compatibility_date": "2026-06-01",
+  "compatibility_date": "2026-12-17",
   "workers_dev": true,
   "ratelimits": [
     { "name": "LIMITER", "namespace_id": "42176", "simple": { "limit": 40, "period": 60 } }

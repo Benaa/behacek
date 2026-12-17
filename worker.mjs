@@ -106,7 +106,7 @@ function mutation(events, op) {
 
 async function github(env, path, method='GET', body, raw=false) {
   const res = await fetch(repo+path,{
-    method, redirect:'error', cache:'no-store',
+    method, redirect:'manual', cache:'no-store',
     headers:{Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json',
       'Authorization':'Bearer '+env.GITHUB_TOKEN,'User-Agent':'Behacek-Worker',
       'Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},
