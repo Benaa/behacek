@@ -41,9 +41,11 @@ const icons={
 const icon=(k,s=18)=>`<svg class="icon" width="${s}" height="${s}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`;
 const logo=()=>`<a href="#${view}" class="logo"><svg width="37" height="38" viewBox="0 0 38 38" aria-hidden="true"><path fill="var(--brand)" d="M1 4L19 9 37 4V30L19 36 1 30Z"/><path fill="#fff" d="M3 6.7L18 11 3 28ZM20 33.5V12L35 28Z"/><path fill="#000" opacity=".14" d="M19 9L37 4V30L19 36Z"/></svg>Běháček</a>`;
 function penalty(n,m){return m>0 ? Math.max(1,Math.round(n/3))*Math.max(1,m-4):0}
+// Historical events can omit the extra point for each visit.
+const priceBase=e=>e.runs.length+(e.scoring==='unvisitedTeams'?0:1);
 function score(e){
   const values={},n=e.runs.length;
-  for(const k of e.controls)values[k]=n+1-e.runs.filter(run=>run.hit.includes(k)).length;
+  for(const k of e.controls)values[k]=priceBase(e)-e.runs.filter(run=>run.hit.includes(k)).length;
   const rows=e.runs.map((run,i)=>{
     const gross=run.hit.reduce((a,k)=>a+values[k],0);
     const minus=run.fixed??penalty(n,run.minutes);
@@ -142,7 +144,7 @@ function sortControls(e,values,order,display){
  const visits=team&&new Set(team.hit);
  function value(k){
   if(order.by==='price')return values[k];
-  if(order.by==='visits')return e.runs.length+1-values[k];
+  if(order.by==='visits')return priceBase(e)-values[k];
   if(team)return visits.has(k)?(display==='points'?values[k]:1):0;
   return k;
  }
@@ -173,7 +175,6 @@ function detail(e){
  const {values,rows}=score(e);
  const order=controlOrder(e);
  const ordered=sortControls(e,values,order,mode);
- // A control with no visits has a nominal price of N + 1 in the workbook.
  const priceMax=Math.max(rows.length,...Object.values(values));
  const entries=rows.slice().sort((a,b)=>a.i-b.i);
  const extra=rows.some(r=>r.bonus);
@@ -186,13 +187,14 @@ function detail(e){
  <div class="top"><h2>${e.locked?'Výsledky':'Průběžné výsledky'}</h2>${button('Kontroly'+icon('down',15),'jump')}</div>
  <div class="scroll standings"><table class="ranking"><thead><tr><th>#</th><th>Jméno nebo tým</th><th>Kontroly</th><th>Body</th><th>Zpoždění</th><th>Penalizace</th>${extra?'<th>Bonus</th>':''}<th>Skóre</th><th>Poznámka</th>${editing?'<th>Úpravy</th>':''}</tr></thead>
  <tbody>${rows.map(r=>`<tr class="${r.rank===1?'leader':''}"><td class="position">${r.rank}.</td><th scope="row">${h(r.name)}</th><td data-label="Kontroly">${r.hit.length}</td><td data-label="Body">${r.gross}</td><td data-label="Zpoždění">${r.minutes==null?'—':r.minutes+' min'}</td><td data-label="Penalizace">${r.minus?'−'+r.minus:'0'}</td>${extra?`<td data-label="Bonus">${r.bonus||0}</td>`:''}<td class="total"><strong>${r.total}</strong></td><td class="note">${h(r.note)}</td>${!editing?'':`<td class="modify">${button(icon('edit',15)+'Upravit','edit','plain','data-index="'+r.i+'"')}</td>`}</tr>`).join('')}</tbody></table></div>
+ ${e.scoring==='unvisitedTeams'?'<p class="fine">V tomto ročníku měla každá kontrola tolik bodů, kolik týmů ji nenašlo.</p>':''}
  ${hasFixed?'<p class="fine">U původních zápisů z Excelu zůstává původní bodová srážka. Pomlčka znamená neznámé zpoždění.</p>':''}
  <div class="listTitle controlBar"><h2>Kontroly</h2><div class="controlTools">
  <div class="filters">${button('Body','points','tab','aria-pressed="'+(mode==='points')+'"')}${button('Návštěvy','visits','tab','aria-pressed="'+(mode==='visits')+'"')}</div></div>
  </div>
  ${editing?`<p class="fine editHint">Úpravy se ukládají hned. ${button('Přejít na popis běháčku','jump-description')}</p>`:e.locked?'<p class="fine">Běháček je uzamčený.</p>':''}
  <div class="scroll matrix"><table><thead><tr>${sortHeading(order,'number','Č.')}${sortHeading(order,'price','Cena')}${sortHeading(order,'visits','Našlo')}${entries.map(r=>sortHeading(order,'team:'+r.name,r.name)).join('')}</tr></thead>
- <tbody>${ordered.map(k=>`<tr><th scope="row">${k}</th>${dataBar('price',values[k],priceMax)}${dataBar('visits',rows.length+1-values[k],rows.length)}${entries.map(r=>{
+ <tbody>${ordered.map(k=>`<tr><th scope="row">${k}</th>${dataBar('price',values[k],priceMax)}${dataBar('visits',priceBase(e)-values[k],rows.length)}${entries.map(r=>{
  const hit=r.hit.includes(k),value=hit?(mode==='points'?values[k]:'✓'):'·';
  return `<td class="${hit?'hit':''}">${!editing?value:button(value,'toggle','cell',`data-index="${r.i}" data-k="${k}" aria-label="${h(r.name)}, kontrola ${k}" aria-pressed="${hit}"`)}</td>`
  }).join('')}</tr>`).join('')}</tbody></table></div>`}</main>${footer(e)}`

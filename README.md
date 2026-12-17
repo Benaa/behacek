@@ -60,6 +60,8 @@ Vše se ukládá do místního úložiště prohlížeče. Soubor otevřený př
 
 Jeden sloupec v Excelu odpovídá jednomu účastníkovi nebo týmu. Při N zápisech a K návštěvách má kontrola hodnotu N + 1 − K pro každého nálezce. Nula minut znamená nulovou penalizaci. Za zpoždění 1 až 5 minut se strhne zaokrouhlená třetina N, nejméně jeden bod. Každá další minuta přidá stejnou srážku. Při rovnosti skóre týmy sdílejí místo.
 
+Frýdlant 31. 12. 2023 pochází ze samostatného sešitu. V tomto ročníku platí cena N − K, kterou určuje pole `scoring` s hodnotou `unvisitedTeams`. Počty návštěv vycházejí z označených kontrol, protože součty v řádku 33 zahrnují i minuty zpoždění. Větev `results` obsahuje vedle původního importu i tento ročník. Při obnově ji nenahrazuj výstupem z původního sešitu.
+
 Import zachovává původní srážky a bonusy, i když se pravidla dříve lišila. Pokud je k dispozici jen srážka, zpoždění v minutách označuje pomlčka. Změna minut přepne daný zápis na nová pravidla. V sešitu je celkem 11 různých běháčků, 6 podrobných a 5 dalších v kronice.
 
 ## Údržba

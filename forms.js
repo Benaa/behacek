@@ -38,8 +38,10 @@ function showReceipt(){
 }
 function rules(){
  dialog('Jak se počítají body',`<article><h3>Čím vzácnější, tím cennější</h3>
- <p>Každý samostatný běžec nebo tým má jeden zápis. Cena kontroly je počet zápisů + 1 − počet týmů, které ji našly. Body dostanou jen ti, kteří ji našli.</p>
- <p>Při 14 týmech má osamělý nález cenu <b>14 bodů</b>. Když kontrolu najde všech 14 týmů, každý získá <b>1 bod</b>.</p>
+ <p>Každý samostatný běžec nebo tým má jeden zápis. Body dostanou jen ti, kteří kontrolu našli.</p>
+ ${event?.scoring==='unvisitedTeams'
+   ?'<p>V tomto ročníku má kontrola tolik bodů, kolik týmů ji nenašlo.</p>'
+   :'<p>Cena kontroly je počet zápisů + 1 − počet týmů, které ji našly. Při 14 týmech má osamělý nález cenu <b>14 bodů</b>. Když kontrolu najde všech 14 týmů, každý získá <b>1 bod</b>.</p>'}
  <h3>Pozdní doběh</h3><p>Za prvních 1 až 5 minut dohromady se odečte třetina počtu týmů, zaokrouhlená na celé body, nejméně jeden bod. Každá další minuta stojí stejně.</p>
  <table><thead><tr><th>Týmů</th><th>Včas</th><th>1–5 min</th><th>6 min</th><th>10 min</th></tr></thead><tbody>${[3,8,14,20].map(n=>`<tr><th>${n}</th>${[0,5,6,10].map(m=>`<td>${-penalty(n,m)}</td>`).join('')}</tr>`).join('')}</tbody></table>
  <p>Skóre je součet získaných bodů po odečtení penalizace. Týmy se stejným skóre sdílejí pořadí.</p><p class="fine">U starších běhů zachováváme zapsané srážky a bonusy z Excelu.</p></article>`)
