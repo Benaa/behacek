@@ -1,0 +1,23 @@
+{
+  "name": "Tomas",
+  "hit": [
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    12,
+    15,
+    21,
+    23,
+    24,
+    29
+  ],
+  "minutes": null,
+  "fixed": 1,
+  "bonus": 0,
+  "note": "",
+  "id": "excel-2",
+  "revision": 1
+}
