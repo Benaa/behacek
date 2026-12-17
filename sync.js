@@ -1,11 +1,24 @@
 // The standalone preview never calls these network endpoints.
 const archiveURL='https://raw.githubusercontent.com/Benaa/behacek/results/index.json'
 let generation=0
+let organizer=null
+const signedIn=()=>organizer && organizer.expires>Date.now()
 async function requestResults(url,op) {
-  const options={cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(op?45000:14000)}
+  const options={cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(op?45000:14000)}
   if(op)Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(op)})
+  if(op && op.action!=='login' && op.action!=='add' && signedIn()){
+    options.headers.Authorization='Bearer '+organizer.token
+  }
   const response=await fetch(url,options)
   const data=await response.json()
+  if(op?.action==='login'){
+    if(!response.ok||!data.token||!data.expires)throw new Error(data.error||'Přihlášení se nezdařilo.')
+    return data
+  }
+  if(response.status===401){
+    organizer=null
+    throw new Error('Přihlášení vypršelo. Zkus akci znovu a přihlas se.')
+  }
   if(!response.ok||!Array.isArray(data))throw new Error(data.error||'Výsledky nejsou dostupné.')
   return data
 }
@@ -41,6 +54,7 @@ function feedback(message){
 }
 async function sendChange(op){
   if(!online||readOnly||pending)return false
+  if(op.action!=='add'&&!signedIn()&&!await signIn())return false
   pending=true
   ++generation
   const page=$('#app')

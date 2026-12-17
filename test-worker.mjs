@@ -1,10 +1,15 @@
 import {mockGithub,env,testEvents} from './mock-github.mjs'
 import worker from './worker.mjs'
 import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
 const gh=mockGithub()
 const eventId=crypto.randomUUID()
-const call=(op,origin=env.SITE_ORIGIN,config=env)=>worker.fetch(new Request(env.SITE_ORIGIN+'/api',
-  op?{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({eventId,...op})}:{}),config)
+const password=crypto.randomUUID()
+env.ADMIN_PASSWORD_SHA256=createHash('sha256').update(password).digest('hex')
+let session
+const call=(op,origin=env.SITE_ORIGIN,config=env,token=op?.action==='add'?null:session)=>worker.fetch(new Request(env.SITE_ORIGIN+'/api',
+  op?{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},
+    body:JSON.stringify(op.action==='login'?op:{eventId,...op})}:{}),config)
 async function post(op,status=200){
   const res=await call(op),data=await res.json()
   assert.equal(res.status,status,data.error||'Unexpected response')
@@ -12,6 +17,22 @@ async function post(op,status=200){
 }
 const race=async()=> (await (await call()).json()).find(e=>e.id===eventId)
 const create={action:'create',name:'Test',date:'2026-12-17',size:4}
+assert.equal((await call()).status,200)
+for(const action of ['create','edit','deleteRun','photo','describe','lock','deleteEvent','other']){
+  assert.equal((await call({...create,action})).status,401)
+}
+assert.equal((await call(create,env.SITE_ORIGIN,{...env,ADMIN_PASSWORD_SHA256:undefined})).status,503)
+await post({action:'login',password:'incorrect'},401)
+const login=await post({action:'login',password})
+assert.ok(login.expires>Date.now())
+session=login.token
+assert.equal((await call(create,env.SITE_ORIGIN,env,session.replace(/^\d+/,String(login.expires+100000)))).status,401)
+assert.equal((await call(create,env.SITE_ORIGIN,{...env,ADMIN_PASSWORD_SHA256:'0'.repeat(64)})).status,401)
+const now=Date.now
+try{
+  Date.now=()=>login.expires+1
+  assert.equal((await call(create)).status,401)
+}finally{Date.now=now}
 assert.equal((await call(create,'https://example.com')).status,403)
 assert.equal((await call(create,env.SITE_ORIGIN,{SITE_ORIGIN:env.SITE_ORIGIN})).status,503)
 assert.equal((await call(create,env.SITE_ORIGIN,{...env,LIMITER:{limit:()=>({success:false})}})).status,429)
@@ -21,6 +42,7 @@ await post({...create,eventId:'../../main'},400)
 await post({...create,name:'A'.repeat(33000)},413)
 await post(create)
 await post(create)
+assert.equal((await call({action:'deleteEvent',revision:1},env.SITE_ORIGIN,env,null)).status,401)
 const run=name=>({action:'add',id:crypto.randomUUID(),hit:[1,3],minutes:2,name,note:'',bonus:100,fixed:-200})
 const a=run('Alfa'),b=run('Beta'),c=run('C')
 await Promise.all([post(a),post(b),post(c)])
@@ -66,4 +88,4 @@ if(testEvents.length){
   const after=await post({...r,action:'edit',eventId:first.id,hit:[],note:'OK'})
   assert.equal(after[0].runs.find(row=>row.id===r.id).fixed,r.fixed)
 }
-console.log('OK: concurrent branch writes, retries, validation, revisions, locks, descriptions, edits and deletes.')
+console.log('OK: public read/add, organizer login, session expiry, password rotation, branch writes, validation and locks.')

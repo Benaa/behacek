@@ -8,7 +8,11 @@ Cloudflare Worker zpracovává žádosti o zápis. Při ukládání zkontroluje 
 
 Každý tým má ve větvi `results` samostatný soubor `events/<id>/runs/<id>.json`. Společně s ním se aktualizuje `event.json` a souhrnný `index.json` v jediném commitu. Worker čte souhrn, proto při ruční opravě musí všechny tři části souhlasit. Při obnově staršího stavu vrať příslušný commit jako celek.
 
-Administrace je bez hesla. Kdokoli může po připojení zápisu odemykat, upravovat i mazat. Pět otázek chrání před omylem. Jména a poznámky jsou veřejné i v historii GitHubu. Popis se na webu ukládá tlačítkem **Hotovo**. Bez připojeného Workeru se zobrazí archiv pouze pro čtení.
+Čtení a přidání nového běhu do otevřeného závodu je veřejné. **Administrace** a **Editovat** vyžadují společné heslo pořadatelů. Worker ověřuje každou chráněnou změnu. Přihlášení platí dvě hodiny a zůstává jen v paměti stránky. Pro odhlášení zvol **Administrace → Odhlásit se** nebo obnov stránku. Pět otázek při mazání chrání před omylem. Jména a poznámky jsou veřejné i v historii GitHubu. Bez připojeného Workeru se zobrazí archiv pouze pro čtení.
+
+V produkčním Workeru nastav šifrovaný Secret `ADMIN_PASSWORD_SHA256` na SHA-256 silného náhodného hesla (alespoň 96 bitů náhodnosti, UTF-8 bez koncového odřádkování, 64 malých hexadecimálních znaků). Hodnotu lze vypočítat v terminálu přes `python -c "import getpass, hashlib; print(hashlib.sha256(getpass.getpass().encode()).hexdigest())"`. Nezveřejňuj heslo ani jeho otisk. Změna otisku zneplatní dřívější přihlášení. Bez nastaveného otisku budou správcovské změny zablokované.
+
+Samostatný náhled z disku nemění veřejná data a zůstává bez hesla. Místní simulace Workeru na portu 8767 vygeneruje vlastní heslo při spuštění.
 
 ## Obrázek běháčku
 

@@ -199,15 +199,42 @@ async function readOperation(req) {
   }
   let op
   try { op=JSON.parse(data+decoder.decode()) } catch { throw new Problem(400,'Chybná data.') }
-  check(op && typeof op.action==='string' && safeId(op.eventId))
+  check(op && typeof op.action==='string' && (op.action==='login'||safeId(op.eventId)))
   check(size<=32768||op.action==='photo','Zápis je příliš dlouhý.',413)
   return op
+}
+// Only a new run is public. Sign a short-lived organizer session on login.
+const enc = new TextEncoder()
+const lifetime = 2 * 60 * 60 * 1000
+const hex = bytes => Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')
+const unhex = value => new Uint8Array(value.match(/../g).map(s=>parseInt(s,16)))
+async function authorize(req,env,op) {
+  const hash=env.ADMIN_PASSWORD_SHA256
+  check(typeof hash==='string' && /^[a-f0-9]{64}$/.test(hash),'Přihlášení pořadatele není nastavené.',503)
+  const key=await crypto.subtle.importKey('raw',unhex(hash),{name:'HMAC',hash:'SHA-256'},false,['sign','verify'])
+  const signed=expires=>enc.encode('behacek:admin:'+expires)
+  if(op.action==='login'){
+    check(typeof op.password==='string' && op.password.length>0 && op.password.length<=256,'Zadej heslo pořadatele.',401)
+    const candidate=await crypto.subtle.digest('SHA-256',enc.encode(op.password))
+    const expected=unhex(hash)
+    let diff=0
+    const actual=new Uint8Array(candidate)
+    for(let i=0;i<32;i++)diff|=actual[i]^expected[i]
+    check(diff===0,'Heslo není správné. Zkus to znovu.',401)
+    const expires=Date.now()+lifetime
+    const signature=await crypto.subtle.sign('HMAC',key,signed(expires))
+    return {token:expires+'.'+hex(signature),expires}
+  }
+  const match=/^Bearer (\d{13})\.([a-f0-9]{64})$/.exec(req.headers.get('authorization')||'')
+  check(match && Number(match[1])>Date.now() &&
+    await crypto.subtle.verify('HMAC',key,unhex(match[2]),signed(match[1])),
+    'Pro tuto změnu se přihlas jako pořadatel.',401)
 }
 export default {
   async fetch(req,env) {
     const origin=env.SITE_ORIGIN||site
     const headers={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'3600','Cache-Control':'no-store','Vary':'Origin'}
+      'Access-Control-Allow-Headers':'Content-Type, Authorization','Access-Control-Max-Age':'3600','Cache-Control':'no-store','Vary':'Origin'}
     try {
       check(new URL(req.url).pathname==='/api','Neznámá adresa.',404)
       if (req.method==='OPTIONS') return new Response(null,{status:204,headers})
@@ -219,7 +246,12 @@ export default {
         const key=req.headers.get('cf-connecting-ip')+':'+req.method
         check((await env.LIMITER.limit({key})).success,'Chvilku vyčkej a zkus to znovu.',429)
       }
-      const events=await transact(env,write?await readOperation(req):null)
+      const op=write?await readOperation(req):null
+      if(op && op.action!=='add'){
+        const session=await authorize(req,env,op)
+        if(session)return Response.json(session,{headers})
+      }
+      const events=await transact(env,op)
       return Response.json(events,{headers})
     } catch (error) {
       const known=error instanceof Problem

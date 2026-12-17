@@ -62,6 +62,9 @@ export function mockGithub(){
   return {files:()=>trees[commits[head].tree.sha], conflicts:()=>conflicts}
 }
 if(process.argv.includes('--serve')){
+  const password=process.env.MOCK_PASSWORD||crypto.randomUUID()
+  env.ADMIN_PASSWORD_SHA256=createHash('sha256').update(password).digest('hex')
+  if(!process.env.MOCK_PASSWORD)console.log('Heslo jen pro místní simulaci:',password)
   const gh=mockGithub()
   const html=readFileSync('docs/index.html','utf8').replace(
     /<script id="behacek-config">[\s\S]*?<\/script>/,

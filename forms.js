@@ -44,8 +44,57 @@ function rules(){
  <table><thead><tr><th>Týmů</th><th>Včas</th><th>1–5 min</th><th>6 min</th><th>10 min</th></tr></thead><tbody>${[3,8,14,20].map(n=>`<tr><th>${n}</th>${[0,5,6,10].map(m=>`<td>${-penalty(n,m)}</td>`).join('')}</tr>`).join('')}</tbody></table>
  <p>Skóre je součet získaných bodů po odečtení penalizace. Týmy se stejným skóre sdílejí pořadí.</p><p class="fine">U starších běhů zachováváme zapsané srážky a bonusy z Excelu.</p></article>`)
 }
+// A separate dialog keeps a pending form or photo intact if the session expires.
+function signIn(){
+ if(!online||signedIn())return Promise.resolve(true);
+ const box=document.createElement('dialog');
+ box.setAttribute('aria-labelledby','loginTitle');
+ box.innerHTML=`<div class="modalhead"><h2 id="loginTitle">Pro pořadatele</h2>
+ <button type="button" class="close" aria-label="Zavřít">${icon('close',22)}</button></div>
+ <p class="fine">Pro zápis vlastního běhu heslo nepotřebuješ.</p>
+ <form><label>Heslo pořadatele<input type="password" name="password" autocomplete="current-password" maxlength="256" required autofocus></label>
+ <small role="alert" hidden></small>
+ <button type="submit" class="primary">${icon('lock')}Přihlásit se</button>
+ <small class="fine">Přihlášení platí dvě hodiny nebo do obnovení stránky.</small></form>`;
+ document.body.append(box);
+ const form=box.querySelector('form'),input=form.elements.password,alert=form.querySelector('small'),submit=form.querySelector('button');
+ const route=location.hash;
+ return new Promise(resolve=>{
+  const cancel=()=>box.close();
+  window.addEventListener('hashchange',cancel);
+  box.querySelector('.close').onclick=cancel;
+  box.onclose=()=>{
+   window.removeEventListener('hashchange',cancel);
+   input.value='';
+   box.remove();
+   resolve(box.returnValue==='ok'&&location.hash===route);
+  };
+  form.onsubmit=async ev=>{
+   ev.preventDefault();
+   if(submit.disabled)return;
+   submit.disabled=true;
+   submit.textContent='Ověřuji…';
+   alert.hidden=true;
+   try{
+    const session=await requestResults(endpoint,{action:'login',password:input.value});
+    if(!box.open||location.hash!==route)return;
+    organizer=session;
+    box.close('ok');
+   }catch(err){
+    alert.textContent=err.name==='Error'?err.message:'Spojení se nezdařilo. Zkus to znovu.';
+    alert.hidden=false;
+    submit.disabled=false;
+    submit.textContent='Přihlásit se';
+    input.focus();input.select();
+   }
+  };
+  box.showModal();
+ });
+}
 function admin(){
- dialog('Administrace',`<p class="fine">Bez hesla. Po uzamčení nelze přidávat ani upravovat běhy.</p>${button(icon('plus')+'Nový běháček','new','primary')}
+ dialog('Administrace',`<p class="fine">Po uzamčení nelze přidávat ani upravovat běhy.</p>
+ <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">${button(icon('plus')+'Nový běháček','new','primary')}
+ ${online?button('Odhlásit se','logout','secondary'):''}</div>
  <div class="adminlist">${events.map(e=>`<div><div><b>${h(e.name)}</b><small>${dateText(e)}</small></div>
  <div class="adminActions">${e.archive?'<small>Kronika</small>':button(icon(e.locked?'edit':'lock',16)+(e.locked?'Odemknout':'Uzamknout'),'lock','secondary','data-id="'+e.id+'"')}
  ${button(icon('trash',16)+'Smazat','delete','remove','data-id="'+e.id+'"')}</div></div>`).join('')}</div>
@@ -209,6 +258,9 @@ document.addEventListener('click',async ev=>{
  if(!el)return;
  const {act,id,index,k}=el.dataset;
  if(pending)return;
+ if(online&&(act==='admin'||act==='edit-controls'&&!isEditing(event))&&!signedIn()){
+  if(!await signIn())return;
+ }
  if(dirtyDescription()&&!['finish-description','edit-controls','jump-description','jump','photo','close'].includes(act)){
   feedback('Nejdřív ulož popis tlačítkem Hotovo.');
   $('#description').focus();return;
@@ -231,6 +283,7 @@ document.addEventListener('click',async ev=>{
   case 'add':runForm(e||active());break;
   case 'edit':runForm(event,Number(index));break;
   case 'close':modal.close();break;
+  case 'logout':organizer=null;endEditing();modal.close();render();toast('Odhlášeno.');break;
   case 'admin':if(editingId){endEditing();render()}admin();break;
   case 'new':newEvent();break;
   case 'lock':
