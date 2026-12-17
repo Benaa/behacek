@@ -288,7 +288,11 @@ dialog table td,dialog table th{min-width:0;padding:9px}
 <dialog aria-labelledby="modalTitle"></dialog>
 <div id="toast" role="status"></div>
 <noscript>Pro zobrazení výsledků zapni JavaScript.</noscript>
-<script src="./config.js"></script>
+<script id="behacek-config">
+// Set to an empty string to serve the public archive in read-only mode.
+window.BEHACEK_API = 'https://behacek.benesmichal78.workers.dev/api';
+
+</script>
 <script>const initial=[], endpoint=window.BEHACEK_API||"";
 // Original vector scenery, generated deterministically for each event.
 function randomFor(seed) {

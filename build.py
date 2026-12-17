@@ -21,7 +21,7 @@ page='''<!doctype html>
 if (base/'data.js').exists():
     local=page.replace('<script>', '<script>'+join('data.js').replace('</','<\\/')+'\n',1)
     (base/'index.html').write_text(local,encoding='utf8')
-public=page.replace('<script>', '<script src="./config.js"></script>\n<script>const initial=[], endpoint=window.BEHACEK_API||"";\n',1)
+public=page.replace('<script>', '<script id="behacek-config">\n'+join('docs/config.js')+'\n</script>\n<script>const initial=[], endpoint=window.BEHACEK_API||"";\n',1)
 (base/'docs').mkdir(exist_ok=True)
 (base/'docs/index.html').write_text(public,encoding='utf8')
 

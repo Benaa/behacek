@@ -15,7 +15,7 @@ Administrace je bez hesla. Kdokoli může po připojení zápisu odemykat, uprav
 1. Statický web se sestaví příkazem `python build.py`. GitHub Pages používají větev `main` a adresář `/docs`. Při změnách ulož do stejného commitu zdroje i sestavený soubor.
 2. Pro Worker použij `wrangler.jsonc` a `worker.mjs`. Spusť `npx wrangler deploy` ze složky projektu v přihlášeném účtu Cloudflare. Konfigurace obsahuje omezení frekvence požadavků pro jednu IP adresu.
 3. Vytvoř fine-grained token pouze pro Benaa/behacek s oprávněním Contents Read and write. Ulož ho jako šifrovaný secret `GITHUB_TOKEN` v nastavení Workeru nebo příkazem `npx wrangler secret put GITHUB_TOKEN`. Token nepatří do repozitáře ani do prohlížečového kódu. Před vypršením ho vyměň.
-4. V `docs/config.js` nastav `window.BEHACEK_API` na HTTPS adresu Workeru zakončenou `/api`. Výchozí povolený původ je `https://benaa.github.io`. V jiné doméně uprav proměnnou `SITE_ORIGIN` na Workeru.
+4. V `docs/config.js` nastav `window.BEHACEK_API` na HTTPS adresu Workeru zakončenou `/api`. Po změně spusť `python build.py`, aby se adresa vložila přímo do stránky. Výchozí povolený původ je `https://benaa.github.io`. V jiné doméně uprav proměnnou `SITE_ORIGIN` na Workeru.
 5. Testy rozhraní spustíš příkazem `node test-worker.mjs` v Node.js 24. Příkaz `node mock-github.mjs --serve` vytvoří místní simulaci na [portu 8767](http://127.0.0.1:8767/). Nemění skutečné výsledky. Bez místního adresáře seed začíná s prázdným seznamem.
 
 ## Samostatný místní náhled

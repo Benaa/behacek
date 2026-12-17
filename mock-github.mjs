@@ -56,6 +56,10 @@ export function mockGithub(){
 }
 if(process.argv.includes('--serve')){
   mockGithub()
+  const html=readFileSync('docs/index.html','utf8').replace(
+    /<script id="behacek-config">[\s\S]*?<\/script>/,
+    "<script>window.BEHACEK_API='/api'</script>")
+  assert.ok(html.includes("window.BEHACEK_API='/api'")&&!html.includes('.workers.dev/api'))
   createServer(async(req,res)=>{
     const path=req.url.split('?')[0]
     if(path==='/api'){
@@ -66,12 +70,9 @@ if(process.argv.includes('--serve')){
       const reply=await worker.fetch(request,env)
       res.writeHead(reply.status,Object.fromEntries(reply.headers))
       res.end(await reply.text())
-    }else if(path==='/config.js'){
-      res.setHeader('content-type','text/javascript')
-      res.end("window.BEHACEK_API='/api'")
     }else if(path==='/'){
       res.setHeader('content-type','text/html; charset=utf-8')
-      res.end(readFileSync('docs/index.html'))
+      res.end(html)
     }else{res.writeHead(404);res.end()}
   }).listen(8767,'127.0.0.1',()=>console.log('Simulace na '+env.SITE_ORIGIN))
 }
