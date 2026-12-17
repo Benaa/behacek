@@ -37,7 +37,9 @@ nav .plain{color:var(--sub)}nav .plain:hover{color:var(--accent)}
 .scenery .precip:has(.drops){animation-duration:1.1s}
 .scenery.paused .precip{animation-play-state:paused}
 @keyframes weatherFall{to{transform:translate(-50px,465px)}}
-@media(prefers-reduced-motion:reduce){.scenery .precip{animation:none}}
+.hero .motion{position:absolute;left:8px;bottom:3px;width:42px;height:42px;z-index:2;border-radius:50%}
+.hero .motion svg{width:28px;height:28px;border-radius:50%;padding:6px;color:white;background:#09233599}
+.hero .motion:hover svg,.hero .motion:focus-visible svg{background:#092335}
 .scenery,.scenery:after{position:absolute;inset:0;z-index:-1}
 .scenery svg{width:100%;height:100%}
 .hero .scenery:after{content:"";z-index:1;background:linear-gradient(90deg,var(--paper) 0%,var(--paper) 18%,color-mix(in srgb,var(--paper) 72%,transparent) 32%,transparent 53%)}

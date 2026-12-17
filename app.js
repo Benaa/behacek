@@ -96,7 +96,7 @@ function home(){
  <div id="list">${events.map(row).join('')||'<p class="empty">Zatím tu není žádný běháček.</p>'}</div>`;
  const cta=readOnly?'<small>Výsledky jsou k prohlížení.</small>':add()+(!a?'<small>Zápis je uzavřený.</small>':'');
  return `${header()}<main><section class="hero"><div class="scenery" aria-hidden="true"></div><div class="wrap">
- <h1>Běháček</h1>${cta}</div><a class="skyCredit" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" hidden></a></section><section class="wrap collection">${list}</section></main>${footer()}`;
+ <h1>Běháček</h1>${cta}</div><button class="motion" type="button" aria-label="Spustit animaci krajiny"><svg viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="M5 3L17 10L5 17Z"/></svg></button><a class="skyCredit" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" hidden></a></section><section class="wrap collection">${list}</section></main>${footer()}`;
 }
 function linkText(value){
  const pattern=/\b(?:https?:\/\/|www\.|mapy\.(?:cz|com)\b)[^\s<>"'„“”]*/gi;

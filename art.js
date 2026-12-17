@@ -133,7 +133,7 @@ function mapPin(){
 }
 // Each route is drawn in the same coordinate system as the terrain.
 const trailRoute='M1088 279 C1024 304 806 308 951 345 C1168 400 1114 411 794 484';
-const forestRoute='M1390 345 Q1285 302 1180 313 T980 286 Q909 259 823 300 T593 332';
+const forestRoute='M1390 289 Q1285 255 1180 274 T980 277 Q908 242 823 278 T593 299';
 function beacon(){
  return `<g class="beacon">
   <path d="M0 0 L140 11 Q150 30 134 57Z" fill="url(#beam)"/>
@@ -260,7 +260,7 @@ function valley(state){
    return snow?`<circle cx="${x}" cy="${y}" r="${1+Math.round(r()*1.7)}"/>`:`<path d="M${x} ${y}l-5 14" stroke="#e1f4ff" stroke-width="1.7"/>`
   })}</g>`)}</g>`;
  }
- return svg('0 0 1500 465',b,'xMidYMid meet');
+ return svg('0 0 1500 465',b,'xMidYMid slice');
 }
 
 // Articulated side view. Each pair of limbs is half a stride apart.
@@ -308,7 +308,7 @@ function beginPass(scene,forest){
   return t<1;
  };
 }
-let releaseLandscape=()=>{};
+let releaseLandscape=()=>{},motionOverride=null;
 function mountLandscape(){
  releaseLandscape();
  const hero=document.querySelector('.hero');
@@ -317,6 +317,7 @@ function mountLandscape(){
  const raw=new URLSearchParams(location.search).get('krajina')||'';
  const preview=/^(jaro|leto|podzim|zima)-(rano|den|vecer|noc)$/.test(raw)?raw:'';
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const motion=hero.querySelector('.motion');
  const aborter=new AbortController();
  let visible=true,state,rendered='',active=false,frame=0,wait=0,clock=0,pass=null,elapsed=0,last=0;
  let nextForest=false;
@@ -376,19 +377,27 @@ function mountLandscape(){
  function visibility(){
   const shown=visible&&!document.hidden;
   if(shown)refresh();
-  const play=shown&&!reduced.matches;
+  const enabled=motionOverride??!reduced.matches;
+  const play=shown&&enabled;
+  motion.title=enabled?'Pozastavit animaci krajiny':'Spustit animaci krajiny';
+  motion.setAttribute('aria-label',motion.title);
+  motion.querySelector('path').setAttribute('d',enabled?'M4 3H8V17H4ZM12 3H16V17H12Z':'M5 3L17 10L5 17Z');
   scene.classList.toggle('paused',!play);
   if(play===active)return;
   active=play;
   clearTimeout(wait);cancelAnimationFrame(frame);last=0;
   if(active)wait=setTimeout(start,pass?0:1000+Math.random()*750);
-  else if(reduced.matches&&pass){pass=null;elapsed=0;rendered='';paint()}
+  else if(!enabled&&pass){pass=null;elapsed=0;rendered='';paint()}
  }
  paint();
  const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;visibility()});
  observer.observe(hero);
  document.addEventListener('visibilitychange',visibility,{signal:aborter.signal});
- reduced.addEventListener('change',visibility,{signal:aborter.signal});
+ motion.addEventListener('click',()=>{
+  motionOverride=!(motionOverride??!reduced.matches);
+  visibility();
+ },{signal:aborter.signal});
+ reduced.addEventListener('change',()=>{motionOverride=null;visibility()},{signal:aborter.signal});
  clock=setInterval(refresh,60000);
  visibility();
  releaseLandscape=()=>{
