@@ -4,7 +4,7 @@
     "name": "Test běháček",
     "date": "2026-12-17",
     "locked": false,
-    "revision": 9,
+    "revision": 10,
     "runs": [
       {
         "id": "2586186d-71a2-4692-a1cb-891d6f472b8e",
@@ -118,8 +118,7 @@
       27,
       28
     ],
-    "description": "Test, může se cokoliv měnit, mazat apod.",
-    "photo": "58abd37a7c79082efe26167e0bdd789f7765e343"
+    "description": "Test, může se cokoliv měnit, mazat apod."
   },
   {
     "id": "2026-01-01",
