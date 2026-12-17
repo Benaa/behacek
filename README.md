@@ -2,6 +2,14 @@
 
 Vybraná varianta je **01 Krajina**. [Veřejný web](https://benaa.github.io/behacek/) používá GitHub Pages a čte [výsledky](https://github.com/Benaa/behacek/tree/results) z oddělené větve. Při prvním importu je všech 11 historických běháčků uzamčeno.
 
+## Úvodní krajina
+
+Roční období odpovídá kalendářním měsícům v Praze. Slunce během dne přechází po oblouku od východu k západu. Ráno a večer se mění barvy, v noci se objeví měsíc. Po cestě občas proběhne běžec. Za šera a v noci střídá cestu s průběhem čelovky mezi stromy. Při zapnutém omezení pohybu v zařízení zůstává ilustrace klidná.
+
+Veřejná úvodní stránka si z [Open-Meteo](https://open-meteo.com/) načítá počasí a časy východu a západu pro Prahu. Používá pevné souřadnice města. Prohlížeč kontaktuje službu přímo bez požadavku na polohu návštěvníka. Dotaz se při viditelné krajině obnovuje po 15 minutách, po chybě nejdřív za 5 minut. Bez čerstvých údajů běží místní výpočet podle data a polohy Prahy. Zápisy ani vlastní fotografie závodů na počasí nezávisejí. Místní náhled zůstává bez síťových dotazů.
+
+Pro ukázku lze za adresu přidat `?krajina=jaro-rano`, `?krajina=leto-den`, `?krajina=podzim-vecer` nebo `?krajina=zima-noc`. V těchto náhledech je čas pevný a aktuální počasí se nenačítá.
+
 ## Architektura v kostce
 
 [Otevřít interaktivní přehled architektury a toku dat](https://benaa.github.io/behacek/architektura.html) · Modelové situace, kalkulačka bodů a postupy pro pořadatele.

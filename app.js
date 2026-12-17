@@ -67,7 +67,7 @@ function footer(e){
 const meta=e=>e.archive?`<span>${icon('cal',16)}Z kroniky</span>`:`<span>${icon('team',16)}${count(e)}</span><span>${icon('flag',16)}${controls(e)}</span>`;
 function illustration(e){
  const seed=initial.findIndex(a=>a.id===e.id);
- return landscape(seed<0?e.controls.length:seed,true);
+ return eventLandscape(seed<0?e.controls.length:seed);
 }
 function eventArt(e){
  if(!e.photo)return illustration(e);
@@ -95,8 +95,8 @@ function home(){
  const list=`<div class="listTitle"><h2>Běháčky <small>${events.length}</small></h2></div>
  <div id="list">${events.map(row).join('')||'<p class="empty">Zatím tu není žádný běháček.</p>'}</div>`;
  const cta=readOnly?'<small>Výsledky jsou k prohlížení.</small>':add()+(!a?'<small>Zápis je uzavřený.</small>':'');
- return `${header()}<main><section class="hero"><div class="scenery">${landscape()}</div><div class="wrap">
- <h1>Běháček</h1>${cta}</div></section><section class="wrap collection">${list}</section></main>${footer()}`;
+ return `${header()}<main><section class="hero"><div class="scenery" aria-hidden="true"></div><div class="wrap">
+ <h1>Běháček</h1>${cta}</div><a class="skyCredit" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" hidden></a></section><section class="wrap collection">${list}</section></main>${footer()}`;
 }
 function linkText(value){
  const pattern=/\b(?:https?:\/\/|www\.|mapy\.(?:cz|com)\b)[^\s<>"'„“”]*/gi;
@@ -263,6 +263,7 @@ function render(){
  $('#app').innerHTML=(loadState==='fallback'?'<p class="empty">Spojení se zápisem se nezdařilo. Zobrazené výsledky mohou být starší. '+button('Zkusit znovu','reload','secondary')+'</p>':'')+(event?detail(event):home());
  watchColumns();
  watchNotes();
+ mountLandscape();
 
 }
 

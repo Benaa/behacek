@@ -8,6 +8,25 @@ for(const [n,label] of [[0,'0 účastníků'],[1,'1 účastník'],[2,'2 účastn
  assert.equal(count({runs:Array(n)}),label);
 }
 assert.ok(detail(events[1]).includes('<th>Účastník</th>'));
+const at=(when)=>lightAt(new Date(when),null);
+assert.equal(at('2026-03-21T11:00Z').season,'jaro');
+assert.equal(at('2026-07-12T11:00Z').season,'leto');
+assert.equal(at('2026-10-12T11:00Z').season,'podzim');
+assert.equal(at('2026-12-17T11:00Z').season,'zima');
+assert.ok(at('2026-07-12T07:00Z').progress<at('2026-07-12T16:00Z').progress);
+assert.ok(at('2026-12-17T18:00Z').dark);
+assert.ok(!at('2026-06-17T18:00Z').dark);
+const now=Date.parse('2026-12-17T11:00Z');
+const fake={current:{time:now/1000,temperature_2m:-2,cloud_cover:90,weather_code:71},daily:{sunrise:[now/1000-14400],sunset:[now/1000+14400]}};
+assert.equal(parseWeather(fake,now).kind,'sněžení');
+assert.equal(parseWeather(fake,now+86400000),null);
+assert.equal(parseWeather({},now),null);
+for(const season of seasons)for(const period of ['rano','den','vecer','noc']){
+ const data=lightAt(new Date(now),null,season+'-'+period);
+ const picture=valley(data);
+ assert.doesNotMatch(picture,/NaN|undefined|Infinity/);
+ assert.equal(picture.includes('class="forestLight"'),period==='vecer'||period==='noc');
+}
 const reference=[
  [15,50,89,66,40,101,78,59,100,-205,122,126,106,118],
  [99,68,86,44,54,83,79,84,99,57,113],
