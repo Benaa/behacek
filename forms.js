@@ -1,4 +1,15 @@
 const modal=$('dialog');
+// Recheck the one-line previews after resizing the table or switching to mobile cards.
+const noteObserver=new ResizeObserver(entries=>{
+ for(const {target} of entries){
+  const toggle=target.previousElementSibling;
+  if(toggle.getAttribute('aria-expanded')==='false')toggle.hidden=target.scrollWidth<=target.clientWidth;
+ }
+});
+function watchNotes(){
+ noteObserver.disconnect();
+ document.querySelectorAll('.ranking .noteText').forEach(text=>noteObserver.observe(text));
+}
 const columnObserver=new ResizeObserver(measureColumns);
 function watchColumns(){
  columnObserver.disconnect();
@@ -291,6 +302,10 @@ document.addEventListener('click',async ev=>{
  if(pending)return;
  if(online&&(act==='admin'||act==='edit-controls'&&!isEditing(event))&&!signedIn()){
   if(!await signIn())return;
+ }
+ if(act==='toggle-note'){
+  el.setAttribute('aria-expanded',String(el.getAttribute('aria-expanded')!=='true'));
+  return;
  }
  if(act==='fit-columns'){
   if(projection||isEditing(event))setColumnWidth('fit');

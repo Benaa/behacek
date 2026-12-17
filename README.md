@@ -57,6 +57,8 @@ Hlavní způsob zápisu je z mobilu. Na telefonu se formulář otevře přes cel
 
 V tabulce kontrol ukazuje oranžový pruh cenu a zelený počet týmů, které kontrolu našly. Plný zelený pruh znamená všechny týmy. Pro cenu se jako maximum používá počet týmů, případně o bod více, když některou kontrolu nenašel nikdo.
 
+Dlouhá poznámka ve výsledcích se zobrazí na jednom řádku s výpustkou. Kliknutím nebo klepnutím na její buňku rozbalíš celý text a dalším ji sbalíš. Funguje i klávesou Enter nebo mezerníkem. Rozbalení nic nemění v uložených výsledcích.
+
 Klepnutím na záhlaví seřadíš kontroly podle čísla, ceny, počtu nálezů nebo výsledku vybraného týmu. Dalším klepnutím obrátíš směr. Volba se pamatuje zvlášť pro každý běháček v tomto prohlížeči a nemění pořadí ve výsledcích. Tlačítko **Editovat** je dole vedle **Administrace**.
 
 Při posunu do strany zůstávají číslo, cena a počet nálezů na místě. V režimu **Editovat** mění posuvník **Šířka sloupců** všechny sloupce běžců najednou. **Přizpůsobit** rozloží sloupce do dostupné šířky. Nastavení se pamatuje pro daný běháček v tomto prohlížeči.
