@@ -55,7 +55,7 @@ function signIn(){
  <form><label>Heslo pořadatele<input type="password" name="password" autocomplete="current-password" maxlength="256" required autofocus></label>
  <small role="alert" hidden></small>
  <button type="submit" class="primary">${icon('lock')}Přihlásit se</button>
- <small class="fine">Přihlášení platí dvě hodiny nebo do obnovení stránky.</small></form>`;
+ <small class="fine">Přihlášení v této kartě platí 12 hodin. Odhlásit se můžeš v administraci.</small></form>`;
  document.body.append(box);
  const form=box.querySelector('form'),input=form.elements.password,alert=form.querySelector('small'),submit=form.querySelector('button');
  const route=location.hash;
@@ -78,7 +78,7 @@ function signIn(){
    try{
     const session=await requestResults(endpoint,{action:'login',password:input.value});
     if(!box.open||location.hash!==route)return;
-    organizer=session;
+    setOrganizer(session);
     box.close('ok');
    }catch(err){
     alert.textContent=err.name==='Error'?err.message:'Spojení se nezdařilo. Zkus to znovu.';
@@ -283,7 +283,7 @@ document.addEventListener('click',async ev=>{
   case 'add':runForm(e||active());break;
   case 'edit':runForm(event,Number(index));break;
   case 'close':modal.close();break;
-  case 'logout':organizer=null;endEditing();modal.close();render();toast('Odhlášeno.');break;
+  case 'logout':setOrganizer(null);endEditing();modal.close();render();toast('Odhlášeno.');break;
   case 'admin':if(editingId){endEditing();render()}admin();break;
   case 'new':newEvent();break;
   case 'lock':

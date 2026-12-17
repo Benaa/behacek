@@ -23,14 +23,17 @@ for(const action of ['create','edit','deleteRun','photo','describe','lock','dele
 }
 assert.equal((await call(create,env.SITE_ORIGIN,{...env,ADMIN_PASSWORD_SHA256:undefined})).status,503)
 await post({action:'login',password:'incorrect'},401)
+const started=Date.now()
 const login=await post({action:'login',password})
-assert.ok(login.expires>Date.now())
+assert.ok(login.expires>=started+43200000 && login.expires<=Date.now()+43200000)
 session=login.token
 assert.equal((await call(create,env.SITE_ORIGIN,env,session.replace(/^\d+/,String(login.expires+100000)))).status,401)
 assert.equal((await call(create,env.SITE_ORIGIN,{...env,ADMIN_PASSWORD_SHA256:'0'.repeat(64)})).status,401)
 const now=Date.now
 try{
-  Date.now=()=>login.expires+1
+  Date.now=()=>login.expires-1
+  assert.equal((await call({...create,date:'invalid'})).status,400)
+  Date.now=()=>login.expires
   assert.equal((await call(create)).status,401)
 }finally{Date.now=now}
 assert.equal((await call(create,'https://example.com')).status,403)

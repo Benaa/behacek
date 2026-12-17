@@ -205,7 +205,7 @@ async function readOperation(req) {
 }
 // Only a new run is public. Sign a short-lived organizer session on login.
 const enc = new TextEncoder()
-const lifetime = 2 * 60 * 60 * 1000
+const lifetime = 12 * 60 * 60 * 1000
 const hex = bytes => Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')
 const unhex = value => new Uint8Array(value.match(/../g).map(s=>parseInt(s,16)))
 async function authorize(req,env,op) {

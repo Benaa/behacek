@@ -1,8 +1,26 @@
 // The standalone preview never calls these network endpoints.
 const archiveURL='https://raw.githubusercontent.com/Benaa/behacek/results/index.json'
 let generation=0
+const sessionKey='behacek.organizer.v1'
 let organizer=null
-const signedIn=()=>organizer && organizer.expires>Date.now()
+function setOrganizer(value){
+  organizer=value
+  try{
+    if(value)sessionStorage.setItem(sessionKey,JSON.stringify(value))
+    else sessionStorage.removeItem(sessionKey)
+  }catch{}
+}
+function signedIn(){
+  if(organizer && organizer.expires<=Date.now())setOrganizer(null)
+  return Boolean(organizer)
+}
+if(online){
+  try{
+    const saved=JSON.parse(sessionStorage.getItem(sessionKey))
+    if(saved && /^\d{13}\.[a-f0-9]{64}$/.test(saved.token) && saved.expires>Date.now())organizer=saved
+    else sessionStorage.removeItem(sessionKey)
+  }catch{}
+}
 async function requestResults(url,op) {
   const options={cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(op?45000:14000)}
   if(op)Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(op)})
@@ -16,7 +34,7 @@ async function requestResults(url,op) {
     return data
   }
   if(response.status===401){
-    organizer=null
+    setOrganizer(null)
     throw new Error('Přihlášení vypršelo. Zkus akci znovu a přihlas se.')
   }
   if(!response.ok||!Array.isArray(data))throw new Error(data.error||'Výsledky nejsou dostupné.')
