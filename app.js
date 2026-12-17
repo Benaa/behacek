@@ -40,7 +40,7 @@ const icons={
  search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0M16 16l6 6',
 };
 const icon=(k,s=18)=>`<svg class="icon" width="${s}" height="${s}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`;
-const logo=()=>`<a href="#${view}" class="logo"><svg width="37" height="38" viewBox="0 0 38 38" aria-hidden="true"><path fill="var(--brand)" d="M1 4L19 9 37 4V30L19 36 1 30Z"/><path fill="#fff" d="M3 6.7L18 11 3 28ZM20 33.5V12L35 28Z"/><path fill="#000" opacity=".14" d="M19 9L37 4V30L19 36Z"/></svg>Běháček</a>`;
+const logo=()=>`<a href="#${view}" class="logo"><svg width="37" height="37" viewBox="-51 -51 102 102" aria-hidden="true">${pinHead()}</svg>Běháček</a>`;
 function penalty(n,m){return m>0 ? Math.max(1,Math.round(n/3))*Math.max(1,m-4):0}
 function score(e){
   const values={},n=e.runs.length;
@@ -61,7 +61,7 @@ function footer(e){
  const editing=isEditing(e);
  const edit=e&&!e.locked&&!readOnly?button(editing?icon('check',16)+'Hotovo':icon('edit',16)+'Editovat','edit-controls',editing?'editing':'secondary','aria-pressed="'+editing+'"'):'';
  const status=online?(readOnly?'Jen pro čtení':'Veřejné výsledky'):(storageOK?'Změny se ukládají jen v tomto prohlížeči':'Ukládání v prohlížeči není dostupné');
- return `<footer class="wrap"><span>Běháček · ${status}</span>
+ return `<footer class="wrap"><span>Běháček · ${status}${online&&!e?' · <a class="weatherSource" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>':''}</span>
  <div class="footerActions"><a class="poster" href="./behacek-qr.pdf" target="_blank" rel="noopener" aria-label="Plakát s QR kódem k tisku (PDF, A4)" title="Plakát s QR kódem k tisku (PDF, A4)">${icon('qr',22)}</a>${edit}${readOnly?button('Načíst znovu','reload'):button(icon('admin',16)+'Administrace','admin')}</div></footer>`;
 }
 const meta=e=>e.archive?`<span>${icon('cal',16)}Z kroniky</span>`:`<span>${icon('team',16)}${count(e)}</span><span>${icon('flag',16)}${controls(e)}</span>`;
@@ -96,7 +96,7 @@ function home(){
  <div id="list">${events.map(row).join('')||'<p class="empty">Zatím tu není žádný běháček.</p>'}</div>`;
  const cta=readOnly?'<small>Výsledky jsou k prohlížení.</small>':add()+(!a?'<small>Zápis je uzavřený.</small>':'');
  return `${header()}<main><section class="hero"><div class="scenery" aria-hidden="true"></div><div class="wrap">
- <h1>Běháček</h1>${cta}</div><button class="motion" type="button" aria-label="Spustit animaci krajiny"><svg viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="M5 3L17 10L5 17Z"/></svg></button><a class="skyCredit" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" hidden></a></section><section class="wrap collection">${list}</section></main>${footer()}`;
+ <h1>Běháček</h1>${cta}</div><button class="motion" type="button" aria-label="Pozastavit animaci krajiny"><svg viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="M4 3H8V17H4ZM12 3H16V17H12Z"/></svg></button></section><section class="wrap collection">${list}</section></main>${footer()}`;
 }
 function linkText(value){
  const pattern=/\b(?:https?:\/\/|www\.|mapy\.(?:cz|com)\b)[^\s<>"'„“”]*/gi;

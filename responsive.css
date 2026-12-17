@@ -69,7 +69,6 @@ dialog table td,dialog table th{min-width:0;padding:9px}
  .hero .wrap{height:396px;justify-content:start;padding-top:32px}
  .hero h1{font-size:59px}.hero p{margin:9px 0 18px;font-size:17px}
  .hero .scenery{height:264px;top:auto;width:852px;right:-115px}
- .hero .skyCredit{font-size:11px;bottom:5px;right:7px;padding:3px 8px}
  .hero .scenery:after{background:linear-gradient(var(--paper),transparent 35%)}
  .primary,.hero .primary{font-size:16px;padding:13px 18px}
  .collection{padding-top:24px}.listTitle{gap:12px;margin-bottom:16px;flex-wrap:wrap}

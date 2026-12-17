@@ -27,6 +27,17 @@ for(const season of seasons)for(const period of ['rano','den','vecer','noc']){
  assert.doesNotMatch(picture,/NaN|undefined|Infinity/);
  assert.equal(picture.includes('class="forestLight"'),period==='vecer'||period==='noc');
 }
+assert.ok(logo().includes(pinHead())&&mapPin().includes(pinHead()));
+assert.doesNotMatch(home(),/skyCredit|Praha ·/);
+assert.equal(motionEnabled,true);
+assert.equal(controlPose(-350).stand,0);
+assert.equal(controlPose(600).touch,1);
+assert.equal(controlPose(600).read,0);
+assert.equal(controlPose(2200).touch,0);
+assert.equal(controlPose(2200).read,1);
+assert.equal(controlPose(stopDuration).read,0);
+assert.equal(controlPose(stopDuration).turn,1);
+assert.equal(controlPose(stopDuration+300).stand,0);
 const reference=[
  [15,50,89,66,40,101,78,59,100,-205,122,126,106,118],
  [99,68,86,44,54,83,79,84,99,57,113],
