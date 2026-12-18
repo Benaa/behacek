@@ -2,8 +2,8 @@
   "id": "86c9f662-e5f9-4301-bc16-174d75530674",
   "name": "Test běháček",
   "date": "2026-12-17",
-  "locked": true,
-  "revision": 14,
+  "locked": false,
+  "revision": 15,
   "controls": [
     1,
     2,
