@@ -511,53 +511,62 @@ function animateRunner(scene,state,plan){
 // Time shares, not probabilities of picking the next runner. Counts 1–12
 // follow rounded lognormal(1,1) conditioned on that range, scaled to 85%.
 const runnerShares=[.15,.220179,.181747,.126969,.088812,.063537,.046566,.034889,.026653,.020710,.016334,.013052,.010552];
-function runningStream(spawn,onClear,random=Math.random){
+// Integrate a random arrival rate over animation time. A runner can turn
+// up during any other runner's trip, without a group size or end-of-wave timer.
+function runningStream(spawn,random=Math.random){
  const active=[],spent=runnerShares.map(()=>0);
- let last=0,next=0,target=0,until=0,leader=null,followers=0;
- function chooseTarget(elapsed){
-  // Favor counts that are behind on actual screen time. A short lookahead
-  // and jitter vary the first wave and prevent a repeating order.
-  const busy=elapsed-spent[0];
-  const horizon=(busy+12000)/(1-runnerShares[0]);
-  let best=-Infinity;
-  for(let n=1;n<runnerShares.length;n++){
-   const score=horizon*runnerShares[n]-spent[n]+random()*6500;
-   if(score>best){best=score;target=n}
-  }
-  until=elapsed+target*620+4800+random()*12700;
- }
- return elapsed=>{
-  spent[active.length]+=elapsed-last;
+ const limit=runnerShares.length-1;
+ let last=0,ready=0,threshold=0,leader=null;
+ function advance(elapsed){
+  const dt=elapsed-last,before=active.length;
   last=elapsed;
-  const wasBusy=active.length>0;
-  for(let i=active.length-1;i>=0;i--){
+  spent[before]+=dt;
+  for(let i=before-1;i>=0;i--){
    const job=active[i];
    if(!job.tick(elapsed-job.start))active.splice(i,1);
   }
-  if(wasBusy&&!active.length){
-   // Include the entire tail of the wave, even prolonged map checks.
-   const due=(elapsed*runnerShares[0]-spent[0])/(1-runnerShares[0]);
-   // Reserve one maximum frame (100 ms) inside the 20 s limit.
-   next=elapsed+Math.max(3000,Math.min(19900,due+18000*(random()**3-.25)));
-   target=0;leader=null;followers=0;
-   onClear();
+  const n=active.length;
+  if(before&&!n){
+   // Only a naturally empty course triggers a pause. Allow one frame of slack.
+   const missing=runnerShares[0]*elapsed-spent[0];
+   ready=elapsed+Math.max(3000,Math.min(19900,5500+8000*random()+missing*.25));
+   leader=null;
   }
-  if(elapsed<next)return;
-  if(!target)chooseTarget(elapsed);
-  if(elapsed>=until||active.length>=target)return;
+  if(n===limit||elapsed<ready)return;
+  if(n){
+   // Balance arrivals n → n+1 against finishes n+1 → n. Larger crowds
+   // use the shorter non-stop routes more often (only two places at the pin).
+   const meanTrip=14800-n*300;
+   const rate=(n+1)*runnerShares[n+1]/(meanTrip*runnerShares[n]);
+   // Adjust gently for time spent at or below n and for start spacing.
+   let excess=0;
+   for(let j=0;j<=n;j++)excess+=spent[j]-runnerShares[j]*elapsed;
+   const feedback=Math.exp(Math.max(-1.6,Math.min(1.6,excess/25000)));
+   const spacing=n<7?1120:600;
+   threshold-=dt*rate*feedback/Math.max(.15,1-rate*spacing);
+   if(threshold>0)return;
+  }
   const plan=planRunner(active,random,leader);
-  active.push({...plan,start:elapsed,tick:spawn(plan)});
-  if(!leader&&active.length<target&&random()<.19){
-   leader=plan;
-   followers=!plan.side&&random()<.28?2:1;
+  const tick=spawn(plan);
+  tick(0);
+  active.push({...plan,start:elapsed,tick});
+  // Occasionally a friend follows. Never cascade one pair into a whole pack.
+  leader=!leader&&active.length<limit&&random()<.075?plan:null;
+  const delay=leader?750+500*random():n<7?1000+400*random():430+340*random();
+  ready=elapsed+delay;
+  threshold=leader?0:-Math.log1p(-random());
+ }
+ // Rebuild only the drawings after a change of scenery, keeping every
+ // runner's path, start time, map stops and the pending arrival intact.
+ advance.redraw=()=>{
+  for(const job of active){
+   job.tick=spawn(job);
+   job.tick(last-job.start);
   }
-  if(followers>0&&active.length<target)followers--;
-  else leader=null;
-  // Stagger arrivals, with longer intervals for small groups.
-  next=elapsed+(leader?850+random()*450:300+random()*(450+2400/target));
  };
+ return advance;
 }
-// Each set of six passes shows all weather types, three by day and three at night.
+// Each set of six scenes shows all weather types, three by day and three at night.
 function weatherShuffle(random=Math.random){
  const options=[
   ['jasno','leto',0,24],['polojasno','jaro',.34,17],['mlha','podzim',1,7],
@@ -590,20 +599,25 @@ function mountLandscape(){
  const motion=hero.querySelector('.motion');
  const shuffle=hero.querySelector('.shuffle');
  const pick=weatherShuffle();
- let simulated=null;
+ let simulated=null,weatherAt=Infinity;
+ function randomWeather(){
+  simulated=pick(state);
+  weatherAt=elapsed+18000+14000*Math.random();
+ }
  const aborter=new AbortController();
  let visible=true,state,rendered='',active=false,frame=0,wait=0,clock=0,pass=null,elapsed=0,last=0;
- function paint(empty=false){
+ function paint(){
   const now=Date.now();
   const weather=pragueWeather&&now-pragueWeather.at<45*60000?pragueWeather:null;
   const next=simulated||lightAt(new Date(now),weather,preview);
   const key=JSON.stringify(next);
-  if(rendered===key||(pass&&!empty))return;
+  if(rendered===key)return;
   state=next;rendered=key;
   const [paper]=palette(state);
   hero.style.setProperty('--paper',paper);
   hero.classList.toggle('night',state.dark);
   scene.innerHTML=valley(state);
+  pass?.redraw();
  }
  async function refresh(){
   if(!visible||document.hidden)return;
@@ -628,18 +642,13 @@ function mountLandscape(){
    elapsed+=last?Math.min(100,now-last):0;
    last=now;
    pass(elapsed);
+   if(simulated&&elapsed>=weatherAt){randomWeather();paint()}
   }
   frame=requestAnimationFrame(tick);
  }
  function start(){
   if(!active)return;
-  if(!pass){
-   pass=runningStream(plan=>animateRunner(scene,state,plan),()=>{
-    // Swap the scenery only in a natural gap. Keep the time budget across scenes.
-    if(simulated)simulated=pick(state);
-    paint(true);
-   });
-  }
+  if(!pass)pass=runningStream(plan=>animateRunner(scene,state,plan));
   frame=requestAnimationFrame(tick);
  }
  function visibility(){
@@ -665,11 +674,10 @@ function mountLandscape(){
   visibility();
  },{signal:aborter.signal});
  shuffle.addEventListener('click',()=>{
-  simulated=simulated?null:pick(state);
+  if(simulated){simulated=null;weatherAt=Infinity}
+  else randomWeather();
   shuffle.setAttribute('aria-pressed',String(!!simulated));
   shuffle.title=simulated?(preview?'Vrátit původní krajinu':'Vrátit aktuální počasí v Praze'):'Náhodné počasí a střídání dne a noci';
-  clearTimeout(wait);cancelAnimationFrame(frame);
-  active=false;pass=null;last=elapsed=0;rendered='';
   if(simulated)motionEnabled=true;
   visibility();
  },{signal:aborter.signal});

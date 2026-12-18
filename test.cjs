@@ -86,7 +86,7 @@ const streamRandom=randomFor(407);
 const seenTracks=new Set(),seenKits=new Set(),directions=new Set();
 let checks=0,prePin=0,postPin=0,passing=0;
 let starts=0,overlap=false,peak=0,remaining=[],nowMs=0,okPlan=true;
-let gapStart=null,gaps=0;
+let gapStart=null,gaps=0,lastStart=-Infinity,closeStarts=0;
 const histogram=Array(13).fill(0);
 function recordStart(plan){
  if(gapStart!==null){
@@ -94,6 +94,8 @@ function recordStart(plan){
   gapStart=null;
   gaps++;
  }
+ if(nowMs-lastStart<=1000)closeStarts++;
+ lastStart=nowMs;
  starts++;
  if(plan.check){
   checks++;
@@ -136,19 +138,20 @@ function recordStart(plan){
   return false;
  };
 }
-const stream=runningStream(recordStart,()=>{
- assert.equal(remaining.length,0);
- gapStart=nowMs;
-},streamRandom);
+const stream=runningStream(recordStart,streamRandom);
 const testTime=6*3600000;
 for(;nowMs<testTime;nowMs+=100){
+ const wasBusy=remaining.length>0;
  stream(nowMs);
+ if(wasBusy&&!remaining.length)gapStart=nowMs;
  histogram[remaining.length]+=100;
  if(remaining.filter(p=>p.side&&controlPose(mapMoment(nowMs-p.start,p.check).time-p.arrival,p.stop).read===1).length===2)overlap=true;
 }
 assert.ok(checks/starts>.32&&checks/starts<.38);
 assert.ok(prePin&&postPin&&passing);
-assert.ok(okPlan&&overlap&&starts>4000&&peak===12&&gaps>300);
+assert.ok(okPlan&&overlap&&starts>4000&&peak===12);
+assert.ok(gaps>240&&gaps<420);
+assert.ok(closeStarts/starts<.24);
 assert.equal(seenTracks.size,Object.keys(runTracks).length);
 assert.equal(seenKits.size,jerseys.length);
 assert.equal(directions.size,2);
@@ -156,6 +159,30 @@ const expected=[15,22.02,18.17,12.70,8.88,6.35,4.66,3.49,2.67,2.07,1.63,1.31,1.0
 assert.equal(histogram.length,expected.length);
 histogram.forEach((ms,n)=>assert.ok(Math.abs(100*ms/testTime-expected[n])<.3));
 assert.ok(Math.abs(histogram.reduce((a,ms,n)=>a+n*ms,0)/testTime-3)<.05);
+// Repainting the sky must preserve both positions and future starts.
+function replay(redraw){
+ const visible=new Map(),sequence=[];
+ const run=runningStream(plan=>{
+  const key=[plan.track,plan.kit,plan.duration].join('/');
+  return age=>{
+   if(age>=plan.duration){visible.delete(key);return false}
+   visible.set(key,age);
+   return true;
+  };
+ },randomFor(918));
+ for(let ms=0;ms<180000;ms+=100){
+  run(ms);
+  if(redraw&&ms%4100===0){
+   const before=JSON.stringify([...visible]);
+   visible.clear();
+   run.redraw();
+   assert.equal(JSON.stringify([...visible]),before);
+  }
+  if(ms%1000===0)sequence.push([...visible]);
+ }
+ return JSON.stringify(sequence);
+}
+assert.equal(replay(true),replay(false));
 if(!landscapeOnly){
 const reference=[
  [15,50,89,66,40,101,78,59,100,-205,122,126,106,118],

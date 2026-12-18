@@ -12,13 +12,13 @@ Běháček je web pro závody s kontrolami. Závodník po doběhu zapíše navš
 
 ## Úvodní krajina
 
-Krajina se řídí ročním obdobím, denní dobou a počasím v Praze. Polohu návštěvníka web nezjišťuje. Animace se spouští automaticky. Pauza zastaví běžce i počasí. Zkřížené šipky zapnou náhodné střídání dne, noci a počasí. Dalším stiskem se vrátíš k aktuálním podmínkám. Mezi scénami se počká, až všichni doběhnou.
+Krajina se řídí ročním obdobím, denní dobou a počasím v Praze. Polohu návštěvníka web nezjišťuje. Animace se spouští automaticky. Pauza zastaví běžce i počasí. Zkřížené šipky zapnou náhodné střídání dne, noci a počasí. Dalším stiskem se vrátíš k aktuálním podmínkám. V náhodném režimu se počasí a denní doba mění po 18–32 sekundách. Při automatické i ruční změně běžci pokračují ze stejného místa a rozložená mapa zůstane v rukou.
 
-Běžci vybíhají jednotlivě i ve skupinkách. Někteří kontrolu minou nebo se pro ni vrátí. U kontroly si mohou dva běžci současně číst mapu po dobu 2–12 sekund. Každý má navíc 35% šanci, že se na náhodném místě cesty zastaví a podívá se do mapy na 1,5–4 sekundy. Oblečení odpovídá počasí a za tmy se lesem pohybují čelovky.
+Běžci přicházejí průběžně. Další může vyběhnout, i když ostatní ještě nedoběhli. Pokud je na trati místo, má samostatný běžec 7,5% šanci, že za ním za 0,75–1,25 sekundy vyběhne parťák. Někteří kontrolu minou nebo se pro ni vrátí. U kontroly si mohou dva běžci současně číst mapu po dobu 2–12 sekund. Každý má navíc 35% šanci, že se na náhodném místě cesty zastaví a podívá se do mapy na 1,5–4 sekundy. Oblečení odpovídá počasí a za tmy se lesem pohybují čelovky.
 
 ### Kolik běžců je na trati
 
-Dlouhodobě jsou na trati průměrně **3 běžci**. Přibližně **15 % času** zůstává krajina prázdná. Mezi vlnami je pauza 3–20 sekund. Během krátké návštěvy se poměry mohou lišit.
+Dlouhodobě jsou na trati průměrně **3 běžci**. Přibližně **15 % času** zůstává krajina prázdná. Když doběhne poslední běžec, další vyběhne za 3–20 sekund. Během krátké návštěvy se poměry mohou lišit.
 
 | Běžců současně | Cílový podíl času |
 |---:|---:|
@@ -38,7 +38,7 @@ Dlouhodobě jsou na trati průměrně **3 běžci**. Přibližně **15 % času**
 
 Zbývajících 85 % času se dělí mezi počty 1 až 12 podle lognormálního rozdělení (μ = 1, σ² = 1). Pro každý počet se vezme pravděpodobnost zaokrouhlení na dané celé číslo a podíly se přepočtou na společný součet 85 %. Hodnoty v tabulce jsou zaokrouhlené.
 
-Funkce `runningStream` v `art.js` měří, jak dlouho byl každý počet běžců na trati. Započítává i běžce s mapou a noční čelovky. Při plánování další vlny dává přednost počtům, které se zatím objevovaly příliš krátce. Délku prázdných úseků upravuje podle stejného měření. Čas při pozastavení nebo mimo zobrazenou krajinu se nepočítá.
+Funkce `runningStream` v `art.js` měří, jak dlouho byl každý počet běžců na trati. Započítává i běžce s mapou a noční čelovky. Z aktuálního počtu běžců a dosavadních podílů času průběžně upravuje pravděpodobnost dalšího startu. Když je trať prázdná, podle stejného měření upraví délku pauzy. Čas při pozastavení nebo mimo zobrazenou krajinu se nepočítá.
 
 ## Bodování
 
@@ -58,6 +58,6 @@ node test.cjs --krajina
 node test-worker.mjs
 ```
 
-Sestavení vytvoří `docs/index.html` z HTML šablony v `build.py`, stylů a JavaScriptu. Příkaz `node test.cjs --krajina` ověřuje šest hodin animace ve zrychlené simulaci bez závodních dat. Kontroluje všech 13 podílů času s tolerancí 0,3 procentního bodu, délku pauz, trasy i zastávky u mapy. Testy API používají místní simulaci GitHubu (Node.js 24) a nemění skutečné výsledky. Pro místní spuštění lze použít `node mock-github.mjs --serve` a otevřít [simulaci na portu 8767](http://127.0.0.1:8767/).
+Sestavení vytvoří `docs/index.html` z HTML šablony v `build.py`, stylů a JavaScriptu. Příkaz `node test.cjs --krajina` ověřuje šest hodin animace ve zrychlené simulaci bez závodních dat. Kontroluje všech 13 podílů času s tolerancí 0,3 procentního bodu, rozestupy startů, délku pauz, trasy, zastávky u mapy i zachování poloh při změně počasí. Testy API používají místní simulaci GitHubu (Node.js 24) a nemění skutečné výsledky. Pro místní spuštění lze použít `node mock-github.mjs --serve` a otevřít [simulaci na portu 8767](http://127.0.0.1:8767/).
 
 Změny webu se nasazují z hlavní větve; do stejného commitu patří zdroje i sestavená stránka. Veřejná adresa API se nastavuje v `docs/config.js`; po změně konfigurace web znovu sestav. Worker je samostatná služba s konfigurací v `wrangler.jsonc`. Přihlašovací údaje patří do tajných proměnných Cloudflare, nikoli do repozitáře.
