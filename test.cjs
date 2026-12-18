@@ -1,15 +1,13 @@
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const vm=require('node:vm');
-const landscapeOnly=process.argv.includes('--krajina');
-const readFile=file=>fs.readFileSync(file,'utf8');
-const source=[landscapeOnly?'const initial=[];':readFile('data.js'),readFile('art.js'),readFile('app.js')].join('\n');
-const ctx={landscapeOnly,URL,structuredClone,localStorage:{getItem:()=>null},assert};
+const source=['data.js','art.js','app.js'].map(file=>fs.readFileSync(file,'utf8')).join('\n');
+const ctx={URL,structuredClone,localStorage:{getItem:()=>null},assert};
 vm.runInNewContext(source+`
 for(const [n,label] of [[0,'0 účastníků'],[1,'1 účastník'],[2,'2 účastníci'],[4,'4 účastníci'],[5,'5 účastníků'],[14,'14 účastníků']]){
  assert.equal(count({runs:Array(n)}),label);
 }
-if(!landscapeOnly)assert.ok(detail(events[1]).includes('<th>Účastník</th>'));
+assert.ok(detail(events[1]).includes('<th>Účastník</th>'));
 const at=(when)=>lightAt(new Date(when),null);
 assert.equal(at('2026-03-21T11:00Z').season,'jaro');
 assert.equal(at('2026-07-12T11:00Z').season,'leto');
@@ -86,16 +84,7 @@ const streamRandom=randomFor(407);
 const seenTracks=new Set(),seenKits=new Set(),directions=new Set();
 let checks=0,prePin=0,postPin=0,passing=0;
 let starts=0,overlap=false,peak=0,remaining=[],nowMs=0,okPlan=true;
-let gapStart=null,gaps=0,lastStart=-Infinity,closeStarts=0;
-const histogram=Array(13).fill(0);
 function recordStart(plan){
- if(gapStart!==null){
-  okPlan&&=nowMs-gapStart>=3000&&nowMs-gapStart<=20000;
-  gapStart=null;
-  gaps++;
- }
- if(nowMs-lastStart<=1000)closeStarts++;
- lastStart=nowMs;
  starts++;
  if(plan.check){
   checks++;
@@ -138,52 +127,28 @@ function recordStart(plan){
   return false;
  };
 }
-const stream=runningStream(recordStart,streamRandom);
-const testTime=6*3600000;
-for(;nowMs<testTime;nowMs+=100){
- const wasBusy=remaining.length>0;
- stream(nowMs);
- if(wasBusy&&!remaining.length)gapStart=nowMs;
- histogram[remaining.length]+=100;
+const stream=runningStream(recordStart,false,streamRandom);
+for(;nowMs<3600000;nowMs+=100){
+ if(!stream(nowMs,false))throw Error('Unexpected stream end');
  if(remaining.filter(p=>p.side&&controlPose(mapMoment(nowMs-p.start,p.check).time-p.arrival,p.stop).read===1).length===2)overlap=true;
 }
-assert.ok(checks/starts>.32&&checks/starts<.38);
+assert.ok(checks/starts>.29&&checks/starts<.41);
 assert.ok(prePin&&postPin&&passing);
-assert.ok(okPlan&&overlap&&starts>4000&&peak===12);
-assert.ok(gaps>240&&gaps<420);
-assert.ok(closeStarts/starts<.24);
+assert.ok(okPlan&&overlap&&starts>650&&peak===6);
 assert.equal(seenTracks.size,Object.keys(runTracks).length);
 assert.equal(seenKits.size,jerseys.length);
 assert.equal(directions.size,2);
-const expected=[15,22.02,18.17,12.70,8.88,6.35,4.66,3.49,2.67,2.07,1.63,1.31,1.06];
-assert.equal(histogram.length,expected.length);
-histogram.forEach((ms,n)=>assert.ok(Math.abs(100*ms/testTime-expected[n])<.3));
-assert.ok(Math.abs(histogram.reduce((a,ms,n)=>a+n*ms,0)/testTime-3)<.05);
-// Repainting the sky must preserve both positions and future starts.
-function replay(redraw){
- const visible=new Map(),sequence=[];
- const run=runningStream(plan=>{
-  const key=[plan.track,plan.kit,plan.duration].join('/');
-  return age=>{
-   if(age>=plan.duration){visible.delete(key);return false}
-   visible.set(key,age);
-   return true;
-  };
- },randomFor(918));
- for(let ms=0;ms<180000;ms+=100){
-  run(ms);
-  if(redraw&&ms%4100===0){
-   const before=JSON.stringify([...visible]);
-   visible.clear();
-   run.redraw();
-   assert.equal(JSON.stringify([...visible]),before);
-  }
-  if(ms%1000===0)sequence.push([...visible]);
- }
- return JSON.stringify(sequence);
+const beforeDrain=starts;
+assert.equal(stream(nowMs+50000,true),false);
+assert.equal(starts,beforeDrain);
+assert.equal(remaining.length,0);
+for(let sample=0;sample<60;sample++){
+ const demo=runningStream(recordStart,true,streamRandom);
+ let alive=true;
+ for(nowMs=0;nowMs<60000&&alive;nowMs+=100)alive=demo(nowMs,false);
+ assert.ok(!alive&&nowMs>2000&&remaining.length===0);
 }
-assert.equal(replay(true),replay(false));
-if(!landscapeOnly){
+assert.ok(okPlan);
 const reference=[
  [15,50,89,66,40,101,78,59,100,-205,122,126,106,118],
  [99,68,86,44,54,83,79,84,99,57,113],
@@ -303,6 +268,5 @@ for(const e of events){
  assert.equal(detail(e).includes('data-act="toggle"'),!e.locked);
  editingId=null;
 }
-}
 `,ctx);
-console.log(landscapeOnly?'OK: landscape, map checks, weather, 6 hours of runner counts and gaps.':'OK: 37 scores, 285 penalties, visits, ties, control sorting, footer and read-only controls.');
+console.log('OK: 37 scores, 285 penalties, visits, ties, control sorting, footer and read-only controls.');

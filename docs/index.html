@@ -610,11 +610,7 @@ const jerseys=[
  ['#14bfa5','#097d76','#23a59f','#176771'],
  ['#884bd6','#4e2791','#9472cb','#6547a6'],
  ['#86c51e','#48782a','#83a437','#487225'],
- ['#f54545','#a52326','#d05659','#96394b'],
- ['#00a4c7','#106581','#40d4ef','#288097'],
- ['#f9f2da','#938979','#faf8ed','#b5ada4'],
- ['#ea78af','#9b3768','#f49fc1','#bc6c91'],
- ['#633b26','#3e2719','#ca8859','#945435']
+ ['#f54545','#a52326','#d05659','#96394b']
 ];
 function runnerOutfit({season,weather}){
  const temp=weather?.temp;
@@ -956,65 +952,36 @@ function animateRunner(scene,state,plan){
  };
 }
 
-// Time shares, not probabilities of picking the next runner. Counts 1–12
-// follow rounded lognormal(1,1) conditioned on that range, scaled to 85%.
-const runnerShares=[.15,.220179,.181747,.126969,.088812,.063537,.046566,.034889,.026653,.020710,.016334,.013052,.010552];
-// Integrate a random arrival rate over animation time. A runner can turn
-// up during any other runner's trip, without a group size or end-of-wave timer.
-function runningStream(spawn,random=Math.random){
- const active=[],spent=runnerShares.map(()=>0);
- const limit=runnerShares.length-1;
- let last=0,ready=0,threshold=0,leader=null;
- function advance(elapsed){
-  const dt=elapsed-last,before=active.length;
-  last=elapsed;
-  spent[before]+=dt;
-  for(let i=before-1;i>=0;i--){
+// No repeating line-up. The clock stops with the animation, including start delays.
+// Before changing the scenery, let everyone already on screen finish.
+function runningStream(spawn,simulated,random=Math.random){
+ const active=[];
+ const cutoff=simulated?5300+random()*3300:Infinity;
+ let next=0,leader=null,followers=0;
+ return (elapsed,drain)=>{
+  for(let i=active.length-1;i>=0;i--){
    const job=active[i];
    if(!job.tick(elapsed-job.start))active.splice(i,1);
   }
-  const n=active.length;
-  if(before&&!n){
-   // Only a naturally empty course triggers a pause. Allow one frame of slack.
-   const missing=runnerShares[0]*elapsed-spent[0];
-   ready=elapsed+Math.max(3000,Math.min(19900,5500+8000*random()+missing*.25));
-   leader=null;
+  if(!drain&&elapsed<cutoff&&elapsed>=next&&active.length<6){
+   const plan=planRunner(active,random,leader);
+   active.push({...plan,start:elapsed,tick:spawn(plan)});
+   if(!leader&&random()<.19){
+    leader=plan;
+    followers=!plan.side&&random()<.28?2:1;
+   }
+   if(followers>0){
+    followers--;
+    next=elapsed+1000+random()*600;
+   }else{
+    leader=null;
+    next=elapsed+1000+11000*random()**2.5;
+   }
   }
-  if(n===limit||elapsed<ready)return;
-  if(n){
-   // Balance arrivals n → n+1 against finishes n+1 → n. Larger crowds
-   // use the shorter non-stop routes more often (only two places at the pin).
-   const meanTrip=14800-n*300;
-   const rate=(n+1)*runnerShares[n+1]/(meanTrip*runnerShares[n]);
-   // Adjust gently for time spent at or below n and for start spacing.
-   let excess=0;
-   for(let j=0;j<=n;j++)excess+=spent[j]-runnerShares[j]*elapsed;
-   const feedback=Math.exp(Math.max(-1.6,Math.min(1.6,excess/25000)));
-   const spacing=n<7?1120:600;
-   threshold-=dt*rate*feedback/Math.max(.15,1-rate*spacing);
-   if(threshold>0)return;
-  }
-  const plan=planRunner(active,random,leader);
-  const tick=spawn(plan);
-  tick(0);
-  active.push({...plan,start:elapsed,tick});
-  // Occasionally a friend follows. Never cascade one pair into a whole pack.
-  leader=!leader&&active.length<limit&&random()<.075?plan:null;
-  const delay=leader?750+500*random():n<7?1000+400*random():430+340*random();
-  ready=elapsed+delay;
-  threshold=leader?0:-Math.log1p(-random());
- }
- // Rebuild only the drawings after a change of scenery, keeping every
- // runner's path, start time, map stops and the pending arrival intact.
- advance.redraw=()=>{
-  for(const job of active){
-   job.tick=spawn(job);
-   job.tick(last-job.start);
-  }
+  return active.length>0||(!drain&&elapsed<cutoff);
  };
- return advance;
 }
-// Each set of six scenes shows all weather types, three by day and three at night.
+// Each set of six passes shows all weather types, three by day and three at night.
 function weatherShuffle(random=Math.random){
  const options=[
   ['jasno','leto',0,24],['polojasno','jaro',.34,17],['mlha','podzim',1,7],
@@ -1047,25 +1014,22 @@ function mountLandscape(){
  const motion=hero.querySelector('.motion');
  const shuffle=hero.querySelector('.shuffle');
  const pick=weatherShuffle();
- let simulated=null,weatherAt=Infinity;
- function randomWeather(){
-  simulated=pick(state);
-  weatherAt=elapsed+18000+14000*Math.random();
- }
+ let simulated=null;
  const aborter=new AbortController();
  let visible=true,state,rendered='',active=false,frame=0,wait=0,clock=0,pass=null,elapsed=0,last=0;
+ let drain=false;
  function paint(){
   const now=Date.now();
   const weather=pragueWeather&&now-pragueWeather.at<45*60000?pragueWeather:null;
   const next=simulated||lightAt(new Date(now),weather,preview);
   const key=JSON.stringify(next);
   if(rendered===key)return;
+  if(pass){drain=true;return}
   state=next;rendered=key;
   const [paper]=palette(state);
   hero.style.setProperty('--paper',paper);
   hero.classList.toggle('night',state.dark);
   scene.innerHTML=valley(state);
-  pass?.redraw();
  }
  async function refresh(){
   if(!visible||document.hidden)return;
@@ -1089,14 +1053,22 @@ function mountLandscape(){
   if(!last||now-last>=30){
    elapsed+=last?Math.min(100,now-last):0;
    last=now;
-   pass(elapsed);
-   if(simulated&&elapsed>=weatherAt){randomWeather();paint()}
+   if(!pass(elapsed,drain)){
+    drain=false;
+    pass=null;last=0;elapsed=0;
+    if(simulated)simulated=pick(state);
+    paint();
+    wait=setTimeout(start,simulated?550:350);
+    return;
+   }
   }
   frame=requestAnimationFrame(tick);
  }
  function start(){
   if(!active)return;
-  if(!pass)pass=runningStream(plan=>animateRunner(scene,state,plan));
+  if(!pass){
+   pass=runningStream(plan=>animateRunner(scene,state,plan),!!simulated);
+  }
   frame=requestAnimationFrame(tick);
  }
  function visibility(){
@@ -1122,10 +1094,11 @@ function mountLandscape(){
   visibility();
  },{signal:aborter.signal});
  shuffle.addEventListener('click',()=>{
-  if(simulated){simulated=null;weatherAt=Infinity}
-  else randomWeather();
+  simulated=simulated?null:pick(state);
   shuffle.setAttribute('aria-pressed',String(!!simulated));
   shuffle.title=simulated?(preview?'Vrátit původní krajinu':'Vrátit aktuální počasí v Praze'):'Náhodné počasí a střídání dne a noci';
+  clearTimeout(wait);cancelAnimationFrame(frame);
+  active=false;pass=null;drain=false;last=elapsed=0;rendered='';
   if(simulated)motionEnabled=true;
   visibility();
  },{signal:aborter.signal});
