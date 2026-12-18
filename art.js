@@ -392,6 +392,34 @@ const routeTimes={
  trail:6200,lower:3350,grove:3300,hillside:7400,backtrack:9200,loop:6200,
  meadow:7700,ridge:8400,diagonal:7300,shortcut:7100,bypass:8200,forest:10900
 };
+// Draw once per runner, independently of frame rate. Keep both ends of a
+// leg clear so that a map check never interrupts the punch or the fade-out.
+const mapChance=.35,brakeMs=400,foldMs=350;
+function planMapCheck(arrival,stop,exitTime,random){
+ if(random()>=mapChance)return null;
+ const after=exitTime>0&&random()<exitTime/(arrival+exitTime);
+ const leg=after?exitTime:arrival;
+ const margin=Math.max(850,leg*.18);
+ const at=(after?arrival+stop:0)+margin+random()*(leg-2*margin);
+ const hold=2*foldMs+1500+2500*random();
+ return {at,hold,extra:hold+brakeMs};
+}
+
+// Wall time advances while route time slows to zero, holds, then catches
+// the original speed. The integral of each speed ramp is half its length.
+function mapMoment(elapsed,check){
+ if(!check)return {time:elapsed};
+ const {at,hold,extra}=check;
+ const t=elapsed-at+brakeMs/2;
+ if(t<=0)return {time:elapsed};
+ if(t>=extra+brakeMs)return {time:elapsed-extra};
+ const braking=Math.max(0,brakeMs-t),starting=Math.max(0,t-extra);
+ const time=at+(starting**2-braking**2)/(2*brakeMs);
+ const smooth=x=>x*x*(3-2*x);
+ const stand=smooth(1-(braking+starting)/brakeMs);
+ const read=smooth(clamp01(Math.min(t-brakeMs,extra-t)/foldMs));
+ return {time,pose:{stand,read,touch:0,turn:0}};
+}
 function planRunner(active,random=Math.random,leader=null){
  const pick=list=>list[Math.floor(random()*list.length)];
  const freeKits=jerseys.map((_,i)=>i).filter(i=>!active.some(p=>p.kit===i));
@@ -419,13 +447,15 @@ function planRunner(active,random=Math.random,leader=null){
   track=draw<.6?pick(['shortcut','bypass']):draw<.8?pick(['meadow','ridge','diagonal']):'forest';
  }
  const arrival=routeTimes[track]/speed;
- const duration=arrival+stop+(exit?routeTimes[exit]/speed:0);
- return {track,exit,side,reverse,speed,kit,beat,arrival,stop,duration};
+ const exitTime=exit?routeTimes[exit]/speed:0;
+ const check=planMapCheck(arrival,stop,exitTime,random);
+ const duration=arrival+stop+exitTime+(check?.extra||0);
+ return {track,exit,side,reverse,speed,kit,beat,arrival,stop,exitTime,check,duration};
 }
 
 // Each runner owns a single SVG node, removed at the end of their route.
 function animateRunner(scene,state,plan){
- const {track,exit,side,reverse,kit,beat,arrival,stop,duration}=plan;
+ const {track,exit,side,reverse,kit,beat,arrival,stop,exitTime,check,duration}=plan;
  const forest=track==='forest'&&state.lamp;
  const front=side||track==='bypass';
  const layer=scene.querySelector(forest?'.forestLights':front?'.trailRunners':'.fieldRunners');
@@ -441,13 +471,14 @@ function animateRunner(scene,state,plan){
  const free=controlPose(-500);
  return elapsed=>{
   if(elapsed>=duration){node.remove();return false}
-  const leaving=exit&&elapsed>=departure;
-  const pose=side?controlPose(elapsed-arrival,stop):free;
+  const moment=mapMoment(elapsed,check);
+  const leaving=exit&&moment.time>=departure;
+  const pose=moment.pose||(side?controlPose(moment.time-arrival,stop):free);
   const {path,length}=leaving?outbound:inbound;
-  const u=clamp01(elapsed/arrival);
+  const u=clamp01(moment.time/arrival);
   let progress=u;
   if(leaving){
-   const v=(elapsed-departure)/(duration-departure);
+   const v=(moment.time-departure)/exitTime;
    progress=1-2*v*v/(1+v);
   }else if(side){
    // Perspective on the winding trail and a short slowdown at the punch.
@@ -461,13 +492,13 @@ function animateRunner(scene,state,plan){
   const dir=(reverse||leaving?-1:1)*Math.sign(dx||1);
   const scale=forest ? .54 : .32+.8*clamp01((p.y-279)/135)+.23*clamp01((p.y-414)/70);
   const stride=2*Math.PI*elapsed/beat;
-  const y=p.y+(forest?Math.sin(2*stride)*2:0);
+  const y=p.y+(forest?Math.sin(2*stride)*2*(1-pose.stand):0);
   const pivot=(pose.turn<.5?1:-1)*(.57+.43*Math.abs(1-2*pose.turn));
   const facing=side&&u===1&&!leaving?side*pivot:dir*(.48+.52*Math.min(1,Math.abs(dx)/8));
   node.setAttribute('transform','translate('+p.x+' '+y+') scale('+scale*facing+' '+scale+')');
   node.setAttribute('opacity',Math.min(1,elapsed/450,(duration-elapsed)/550));
   if(!forest)poseRunner(node,stride,pose);
-  const angle=forest?9*Math.sin(5*Math.PI*u):6+pose.read*10;
+  const angle=forest?9*Math.sin(5*Math.PI*u)+32*pose.read:6+pose.read*10;
   light?.setAttribute('transform','rotate('+(angle+3*Math.cos(stride*2)*(1-pose.stand))+')');
   return true;
  };

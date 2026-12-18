@@ -82,9 +82,30 @@ assert.equal(controlPose(stopDuration+300).stand,0);
 // Long, seeded simulation with a virtual clock. No runner may be evicted early.
 const streamRandom=randomFor(407);
 const seenTracks=new Set(),seenKits=new Set(),directions=new Set();
+let checks=0,prePin=0,postPin=0,passing=0;
 let starts=0,overlap=false,peak=0,remaining=[],nowMs=0,okPlan=true;
 function recordStart(plan){
  starts++;
+ if(plan.check){
+  checks++;
+  const {at,extra,hold}=plan.check;
+  const mid=mapMoment(at+extra/2,plan.check);
+  okPlan&&=mid.time===at&&mid.pose.read===1&&mid.pose.stand===1;
+  okPlan&&=mid.pose.touch===0&&mid.pose.turn===0;
+  okPlan&&=hold-2*foldMs>=1500&&hold-2*foldMs<=4000;
+  const legEnd=plan.arrival+plan.stop+plan.exitTime;
+  okPlan&&=Math.abs(mapMoment(plan.duration,plan.check).time-legEnd)<1e-6;
+  if(!plan.side)passing++;
+  else if(at<plan.arrival-800)prePin++;
+  else if(at>plan.arrival+plan.stop+800)postPin++;
+  else okPlan=false;
+  let previous=0;
+  for(let t=0;t<=plan.duration;t+=37){
+   const {time}=mapMoment(t,plan.check);
+   okPlan&&=time>=previous&&time<=previous+37.0001;
+   previous=time;
+  }
+ }
  seenTracks.add(plan.track);
  seenKits.add(plan.kit);
  directions.add(plan.reverse);
@@ -109,8 +130,10 @@ function recordStart(plan){
 const stream=runningStream(recordStart,false,streamRandom);
 for(;nowMs<3600000;nowMs+=100){
  if(!stream(nowMs,false))throw Error('Unexpected stream end');
- if(remaining.filter(p=>p.side&&controlPose(nowMs-p.start-p.arrival,p.stop).read===1).length===2)overlap=true;
+ if(remaining.filter(p=>p.side&&controlPose(mapMoment(nowMs-p.start,p.check).time-p.arrival,p.stop).read===1).length===2)overlap=true;
 }
+assert.ok(checks/starts>.29&&checks/starts<.41);
+assert.ok(prePin&&postPin&&passing);
 assert.ok(okPlan&&overlap&&starts>650&&peak===6);
 assert.equal(seenTracks.size,Object.keys(runTracks).length);
 assert.equal(seenKits.size,jerseys.length);
@@ -122,7 +145,7 @@ assert.equal(remaining.length,0);
 for(let sample=0;sample<60;sample++){
  const demo=runningStream(recordStart,true,streamRandom);
  let alive=true;
- for(nowMs=0;nowMs<50000&&alive;nowMs+=100)alive=demo(nowMs,false);
+ for(nowMs=0;nowMs<60000&&alive;nowMs+=100)alive=demo(nowMs,false);
  assert.ok(!alive&&nowMs>2000&&remaining.length===0);
 }
 assert.ok(okPlan);

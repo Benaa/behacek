@@ -2,8 +2,8 @@ from pathlib import Path
 base=Path(__file__).parent
 def join(*files):
     return '\n'.join((base/f).read_text('utf8') for f in files)
-local_icon='<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 32 32\'%3E%3Ccircle cx=\'16\' cy=\'16\' r=\'13\' fill=\'%23ff581e\'/%3E%3C/svg%3E">'
-published_icon='<link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="16x16 32x32 48x48">'
+local_icon="""<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='42.5' fill='none' stroke='%23e50020' stroke-width='13'/%3E%3C/svg%3E">"""
+published_icon='<link rel="icon" href="./favicon.ico?v=ring1" type="image/x-icon" sizes="16x16 32x32 48x48">\n'+local_icon
 page='''<!doctype html>
 <html lang="cs">
 <head>
