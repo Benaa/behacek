@@ -9,7 +9,7 @@ Běháček je web pro závody s kontrolami. Závodník po doběhu zapíše navš
 - **Závodník:** Otevři svůj běháček. Pokud je otevřený, můžeš přidat běh bez přihlášení. Pro pořadí použij **Zobrazit průběžné výsledky**. U uzamčených závodů jsou výsledky vidět rovnou a nové zápisy se nepřijímají.
 - **Výsledky:** Tabulku kontrol můžeš řadit podle čísla, ceny, počtu nálezů nebo podle vybraného účastníka. Tlačítko **Promítat** otevře tabulku přes celé okno.
 - **Pořadatel:** **Administrace** a **Editovat** vyžadují heslo. V administraci lze založit závod, otevřít ho nebo uzamknout. U otevřeného závodu lze v režimu úprav opravovat běhy a měnit popis či obrázek.
-- **Úvodní krajina:** Scéna zobrazuje denní dobu a počasí v Praze bez zjišťování polohy návštěvníka. Animaci lze pozastavit nebo přepnout na náhodné scény.
+- **Úvodní krajina:** Scéna zobrazuje denní dobu a počasí v Praze bez zjišťování polohy návštěvníka. V krajině jsou současně nejvýše čtyři běžci včetně těch, kteří právě čtou mapu. Animaci lze pozastavit nebo přepnout na náhodné scény.
 
 ## Bodování
 

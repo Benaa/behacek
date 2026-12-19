@@ -963,7 +963,7 @@ function runningStream(spawn,simulated,random=Math.random){
    const job=active[i];
    if(!job.tick(elapsed-job.start))active.splice(i,1);
   }
-  if(!drain&&elapsed<cutoff&&elapsed>=next&&active.length<6){
+  if(!drain&&elapsed<cutoff&&elapsed>=next&&active.length<4){
    const plan=planRunner(active,random,leader);
    active.push({...plan,start:elapsed,tick:spawn(plan)});
    if(!leader&&random()<.19){
