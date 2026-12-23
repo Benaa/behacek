@@ -870,8 +870,8 @@
         "revision": 1
       }
     ],
-    "locked": false,
-    "revision": 4,
+    "locked": true,
+    "revision": 5,
     "description": "https://play-map.com/event?id=993&lang=czech"
   },
   {
