@@ -92,14 +92,13 @@ function row(e){
 }
 function home(){
  const a=active();
- const list=`<div class="listTitle"><h2>Běháčky <small>${events.length}</small></h2></div>
- <div id="list">${events.map(row).join('')||'<p class="empty">Zatím tu není žádný běháček.</p>'}</div>`;
+ const list=`<div id="list">${events.map(row).join('')||'<p class="empty">Zatím tu není žádný běháček.</p>'}</div>`;
  const cta=readOnly?'<small>Výsledky jsou k prohlížení.</small>':add()+(!a?'<small>Zápis je uzavřený.</small>':'');
  return `${header()}<main><section class="hero"><div class="scenery" aria-hidden="true"></div><div class="wrap">
  <h1>Běháček</h1>${cta}</div><button class="motion" type="button" aria-label="Pozastavit animaci krajiny"><svg viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="M4 3H8V17H4ZM12 3H16V17H12Z"/></svg></button>
  <button class="shuffle" type="button" aria-label="Náhodné počasí a střídání dne a noci" title="Náhodné počasí a střídání dne a noci" aria-pressed="false">
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6H5C11 6 13 18 19 18H21M3 18H5Q8 18 10 14.5M14 9.5Q16 6 19 6H21M18 3L21 6L18 9M18 15L21 18L18 21"/></svg>
- </button></section><section class="wrap collection">${list}</section></main>${footer()}`;
+ </button></section><section class="wrap collection" aria-label="Seznam běháčků">${list}</section></main>${footer()}`;
 }
 function linkText(value){
  const pattern=/\b(?:https?:\/\/|www\.|mapy\.(?:cz|com)\b)[^\s<>"'„“”]*/gi;
