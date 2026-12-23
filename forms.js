@@ -78,43 +78,43 @@ function rules(){
  dialog('Pravidla Běháčku',`<article class="runRules">
  <details open>
  <summary>Bodování</summary>
- <p>Každý účastník má jeden zápis. Pokud běžíte společně a zapisujete jeden výsledek, počítáte se jako jeden účastník. Body dostanou jen ti, kteří kontrolu našli.</p>
- <p><strong>Čím vzácnější, tím cennější.</strong> Cena kontroly je počet účastníků + 1 − počet účastníků, kteří ji našli. Při 14 účastnících má osamělý nález cenu <b>14 bodů</b>. Když kontrolu najde všech 14 účastníků, každý získá <b>1 bod</b>.</p>
+ <p>Každý účastník má jeden zápis. Skupina, která běží společně a zapisuje jeden výsledek, se počítá jako jeden účastník. Body za kontrolu získávají jen ti, kteří ji našli.</p>
+ <p><strong>Čím více účastníků kontrolu najde, tím méně bodů za ni každý z nich získá.</strong> Cena kontroly se vypočítá jako počet účastníků + 1 − počet účastníků, kteří ji našli. Pokud ze 14 účastníků najde kontrolu jen jeden, získá <b>14 bodů</b>. Najdou-li ji všichni, získá každý <b>1 bod</b>.</p>
  </details>
  <details open>
  <summary>Penalizace za pozdní doběh</summary>
- <p>Za prvních 1 až 5 minut dohromady se odečte třetina počtu účastníků, zaokrouhlená na celé body, nejméně jeden bod. Každá další minuta stojí stejně.</p>
+ <p>Při zpoždění do 5 minut včetně se odečte třetina maximální ceny kontroly, tedy třetina počtu účastníků. Za každou další minutu se odečte stejný počet bodů. Třetina se zaokrouhluje na celé body, nejméně však na jeden bod.</p>
  <table aria-label="Příklady bodových srážek za zpoždění"><thead><tr><th>Účastníků</th><th>Včas</th><th>1–5 min</th><th>6 min</th><th>10 min</th></tr></thead><tbody>${[3,8,14,20].map(n=>`<tr><th>${n}</th>${[0,5,6,10].map(m=>`<td>${-penalty(n,m)}</td>`).join('')}</tr>`).join('')}</tbody></table>
- <p>Skóre je součet získaných bodů po odečtení penalizace. Účastníci se stejným skóre sdílejí pořadí.</p><p class="fine">U starších běhů zachováváme zapsané srážky a bonusy z Excelu.</p>
+ <p>Od součtu bodů za navštívené kontroly se odečte případná penalizace. Účastníci se stejným počtem bodů se dělí o pořadí.</p><p class="fine">U starších běháčků zachováváme srážky a bonusy zapsané v Excelu.</p>
  </details>
  <details>
  <summary>Jak se běží</summary>
- <p>Cílem je oběhnout nebo obejít co nejvíc kontrol v časovém limitu. Většinou máš <strong>3 hodiny</strong>. Trasu i pořadí kontrol si volíš sám. Říká se tomu <em>scorelauf</em>.</p>
+ <p>Úkolem je v časovém limitu (většinou <strong>3 hodiny</strong>) oběhnout nebo obejít co nejvíce kontrol. Trasa je volná, pořadí kontrol si každý volí sám (<em>scorelauf</em>).</p>
  </details>
  <details>
  <summary>Před startem</summary>
- <p>Nejdřív se domluvte, kde poběžíte. Používáme oblast o rozměrech <strong>5,8 × 3,6 km</strong> a mapu v měřítku přibližně <strong>1 : 14 000</strong>.</p>
- <p>Každý účastník si předem sám vybere v mapě dohodnutý počet kontrol. Osvědčilo se nám <strong>20–30 kontrol celkem</strong>. Když běžíte ve třech, každý vybere třeba 7 až 9 kontrol.</p>
+ <p>Před startem se zvolí oblast, ve které se poběží. Oblast, kterou používáme, má rozměry <strong>5,8 × 3,6 km</strong> a měřítko mapy je přibližně <strong>1 : 14 000</strong>.</p>
+ <p>Každý účastník si předem sám vybere v mapě dohodnutý počet míst (kontrol). Zkušenost ukazuje, že přiměřený počet je <strong>20 až 30 kontrol celkem</strong>. Například při třech účastnících vybírá každý podle dohody 7 až 9 kontrol.</p>
  </details>
  <details>
  <summary>Co může být kontrolou?</summary>
- <p>Vrchol, studánka, křižovatka výrazných cest nebo třeba hospoda. Hodí se cokoli, co jde jednoznačně popsat a najít v mapě i v terénu.</p>
+ <p>Kontrolou může být například vrchol, výrazný objekt v mapě, studánka, křížení výrazných cest, hospoda… Zkrátka cokoli, co je jasně určené a dá se najít v terénu i na mapě.</p>
  <a href="https://mapy.cz/s/XWif" target="_blank" rel="noopener noreferrer">Ukázkové kontroly na mapě <span aria-hidden="true">↗</span></a>
  </details>
  <details>
  <summary>Na startu</summary>
- <p>Až se sejdete, zakreslete si navzájem kontroly do map. Od května 2017 si každý nechává <strong>jednu kontrolu na konec</strong>. Umístí ji až po zakreslení všech ostatních.</p>
- <p>Ještě před prvním startem se dohodněte, jestli se čekající účastníci smějí dál dívat do mapy. Vybíhejte v libovolném pořadí s rozumným odstupem, třeba po pěti minutách.</p>
+ <p>Když se účastníci na startu sejdou, navzájem si zakreslí kontroly do svých map. V květnu 2017 jsme zavedli pravidlo, že <strong>jednu kontrolu</strong> každý umísťuje až po zakreslení všech ostatních.</p>
+ <p>Vybíhá se, jak kdo chce, s rozumným odstupem, například po pěti minutách. Předem je potřeba se domluvit, zda se po startu prvního účastníka mohou ostatní ještě dívat do mapy.</p>
  </details>
  <details>
  <summary>Na trati</summary>
- <p>Čas si měří každý sám. Na kontrolách si věříme, stačí tvoje slovo. Nejlepší je se objektu kontroly dotknout. Pokud si nejsi jistý, že jsi na správném místě, můžeš si ho vyfotit.</p>
- <p>Používej jen <strong>domluvenou mapu a buzolu</strong>. Buzola může být i elektronická, třeba v mobilu. Elektronická navigace ani mapa v mobilu nebo jiném zařízení povolené nejsou.</p>
- <p>Trasu si pro pořádek zaznamenej v běžecké aplikaci bez použití navigace. Dřív se k tomu hodilo třeba Endomondo.</p>
+ <p>Čas si měří každý sám. Jako doklad o tom, že účastník na místě kontroly byl, stačí jeho slovo. Nejlépe je dotknout se objektu kontroly. Kdo si není jistý, zda našel správné místo, může si objekt třeba vyfotit.</p>
+ <p>Pro pořádek si každý zaznamenává trasu. Dříve k tomu sloužilo například Endomondo.</p>
+ <p>K orientaci lze použít <strong>buzolu</strong>, a to i elektronickou, například v mobilu. Použít lze pouze domluvenou mapu. Elektronická navigace ani elektronické mapy v mobilu či jiném zařízení nejsou povoleny.</p>
  </details>
  <details>
  <summary>Proč se to jmenuje Běháček</summary>
- <p>Háňa použila tenhle název v e-mailu z 15. října 2015.</p>
+ <p>Název použila Háňa v e-mailu z 15. října 2015.</p>
  <blockquote>„… zima uteče tak jako všechna roční období rychle a hle je tu jaro a s ním i další běháčky, to bude dobré 🙂“</blockquote>
  <p>Zpočátku jsme tomu říkali „vlastní OB“ či nějak podobně, ale časem se ustálil název Běháček.</p>
  </details>
