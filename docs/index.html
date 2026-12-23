@@ -506,6 +506,19 @@ function eventLandscape(seed){
 const pragueDate=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Prague',day:'2-digit',month:'2-digit',year:'numeric'});
 const seasons=['jaro','leto','podzim','zima'];
 const clamp01=n=>Math.min(1,Math.max(0,n));
+// Only real scenes have solar times. Sample the odds at each start,
+// independently of how often the sky is repainted. At dusk the ramp runs
+// from 40 min before sunset to 70 min after it. Dawn runs in reverse.
+function lampProbability(state,now){
+ if(!state.sun)return {den:0,rano:.5,vecer:.5,noc:1}[state.period];
+ const {rise,set}=state.sun;
+ const daylightMinutes=Math.min(now-rise,set-now)/60000;
+ return clamp01((40-daylightMinutes)/110);
+}
+function withRunnerLight(state,now=Date.now(),random=Math.random){
+ const p=lampProbability(state,now);
+ return {...state,lamp:p===1||(p>0&&random()<p)};
+}
 function lightAt(date,forecast,preview=''){
  const [,mm]=pragueDate.format(date).split('/');
  let season=seasons[Math.floor(((Number(mm)+9)%12)/3)];
@@ -526,7 +539,7 @@ function lightAt(date,forecast,preview=''){
   progress={rano:.05,den:.48,vecer:.96,noc:1.4}[period];
  }
  return {season,period,progress:clamp01(progress),dark:period==='noc',
-  lamp:period==='noc'||period==='vecer'||(period==='rano'&&progress<.02),
+  sun:demo?null:{rise,set},
   weather:demo?null:forecast};
 }
 const weatherURL='https://api.open-meteo.com/v1/forecast?latitude=50.08&longitude=14.43&current=temperature_2m,weather_code,cloud_cover&daily=sunrise,sunset&timezone=Europe%2FPrague&timeformat=unixtime&forecast_days=1';
@@ -666,7 +679,7 @@ function runner(state,index=0){
   </g></g>`;
 }
 function valley(state){
- const {season,period,progress,dark,lamp,weather}=state;
+ const {season,period,progress,dark,weather}=state;
  const [paper,sky,haze,far,mid,hill,wood,grass,ink,trail,leaf]=palette(state);
  const winter=season==='zima',spring=season==='jaro',autumn=season==='podzim';
  const fog=weather?.kind==='mlha',snow=weather?.kind==='sněžení';
@@ -716,7 +729,7 @@ function valley(state){
   }
   b+=path(edge+'V470Z',color);
   if(winter&&j===0)b+=`<path d="${edge.slice(6).replace(/^L/,"M")}" fill="none" stroke="${snowColor}" stroke-width="4" opacity=".48"/>`;
-  if(j===2&&lamp)b+=`<g class="forestLights"></g>`;
+  if(j===2&&period!=='den')b+=`<g class="forestLights"></g>`;
   if(j>=2)b+=seq(60,()=>{
    const x=570+r()*936;
    if(j===3&&x>850&&x<1120)return '';
@@ -1067,7 +1080,8 @@ function mountLandscape(){
  function start(){
   if(!active)return;
   if(!pass){
-   pass=runningStream(plan=>animateRunner(scene,state,plan),!!simulated);
+   // Draw once on arrival. Running, stopping and reading the map keep the same light.
+   pass=runningStream(plan=>animateRunner(scene,withRunnerLight(state),plan),!!simulated);
   }
   frame=requestAnimationFrame(tick);
  }

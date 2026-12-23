@@ -21,11 +21,28 @@ const fake={current:{time:now/1000,temperature_2m:-2,cloud_cover:90,weather_code
 assert.equal(parseWeather(fake,now).kind,'sněžení');
 assert.equal(parseWeather(fake,now+86400000),null);
 assert.equal(parseWeather({},now),null);
+// Same probability at mirrored times, including the first 30 minutes
+// of the night palette. Test exact boundaries and both states at dusk.
+const solar=parseWeather(fake,now);
+for(const [offset,chance] of [[-71,0],[-40,0],[-18,.2],[0,4/11],[15,.5],[48,.8],[70,1],[90,1]]){
+ for(const instant of [solar.set+offset*60000,solar.rise-offset*60000]){
+  const sky=lightAt(new Date(instant),solar);
+  assert.equal(lampProbability(sky,instant),chance);
+  assert.equal(withRunnerLight(sky,instant,()=>0).lamp,chance>0);
+  assert.equal(withRunnerLight(sky,instant,()=>.9999).lamp,chance===1);
+ }
+}
+const duskTime=solar.set+15*60000;
+const dusk=lightAt(new Date(duskTime),solar);
+assert.ok(runner(withRunnerLight(dusk,duskTime,()=>.49)).includes('class="beacon"'));
+assert.ok(!runner(withRunnerLight(dusk,duskTime,()=>.5)).includes('class="beacon"'));
+assert.equal(lampProbability(dusk,solar.set+70*60000),1);
+assert.ok(at('2026-12-17T11:00Z').sun.set>now);
 for(const season of seasons)for(const period of ['rano','den','vecer','noc']){
  const data=lightAt(new Date(now),null,season+'-'+period);
  const picture=valley(data);
  assert.doesNotMatch(picture,/NaN|undefined|Infinity/);
- assert.equal(picture.includes('class="forestLights"'),period==='vecer'||period==='noc');
+ assert.equal(picture.includes('class="forestLights"'),period!=='den');
 }
 assert.match(valley(at('2026-07-12T11:00Z')),/class="fieldRunners".*class="trailRunners"/s);
 assert.equal(pinHead(),'<circle r="43.5" fill="none" stroke="#e50020" stroke-width="13"/>');
@@ -62,7 +79,7 @@ for(let batch=0;batch<8;batch++){
  for(let j=0;j<6;j++){
   const scene=chooseWeather(previousWeather);
   assert.ok(scene.weather.kind!==previousWeather?.weather.kind);
-  assert.equal(scene.lamp,scene.dark);
+  assert.equal(withRunnerLight(scene,now).lamp,scene.dark);
   assert.ok(scene.period==='den'||scene.period==='noc');
   kinds.add(scene.weather.kind);
   if(scene.dark)nights++;

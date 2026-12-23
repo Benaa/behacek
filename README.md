@@ -11,6 +11,8 @@ Běháček je web pro závody s kontrolami. Závodník po doběhu zapíše navš
 - **Pořadatel:** **Administrace** a **Editovat** vyžadují heslo. V administraci lze založit závod, otevřít ho nebo uzamknout. U otevřeného závodu lze v režimu úprav opravovat běhy a měnit popis či obrázek.
 - **Úvodní krajina:** Scéna zobrazuje denní dobu a počasí v Praze bez zjišťování polohy návštěvníka. V krajině jsou současně nejvýše čtyři běžci včetně těch, kteří právě čtou mapu. Animaci lze pozastavit nebo přepnout na náhodné scény.
 
+Čelovka se losuje každému běžci při startu. Pravděpodobnost roste plynule od 0 % 40 minut před západem slunce v Praze do 100 % 70 minut po západu. Ráno klesá od 100 % 70 minut před východem do 0 % 40 minut po východu. Nastavení vydrží běžci po celou trasu. V pevném náhledu rána a večera má každý běžec 50% šanci na čelovku.
+
 ## Bodování
 
 Je-li v závodě **N** zápisů a kontrolu našlo **K** z nich, každý její nálezce získá **N + 1 − K** bodů. Zpoždění 1 až 5 minut znamená srážku ve výši zaokrouhlené třetiny N, nejméně jeden bod; každá další minuta přidá stejnou srážku. Při shodě skóre je pořadí sdílené.
