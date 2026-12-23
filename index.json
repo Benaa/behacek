@@ -869,8 +869,8 @@
         "revision": 1
       }
     ],
-    "locked": true,
-    "revision": 2
+    "locked": false,
+    "revision": 3
   },
   {
     "id": "2021-12-31",
