@@ -1205,8 +1205,8 @@
         "revision": 1
       }
     ],
-    "locked": false,
-    "revision": 3,
+    "locked": true,
+    "revision": 4,
     "description": "https://play-map.com/event?id=608&lang=czech"
   },
   {
