@@ -97,20 +97,19 @@ function rules(){
  </details>
  <details>
  <summary>Na trati</summary>
- <p>Čas si měří každý sám. Jako doklad o tom, že účastník na místě kontroly byl, stačí jeho slovo. Nejlépe je dotknout se objektu kontroly. Kdo si není jistý, zda našel správné místo, může si objekt třeba vyfotit.</p>
+ <p>Čas si měří každý sám. Jako doklad o tom, že účastník na místě kontroly byl, stačí jeho slovo. Nejlépe je <strong>dotknout se objektu kontroly</strong>. Kdo si není jistý, zda našel správné místo, může si objekt třeba vyfotit.</p>
  <p>Pro pořádek si každý zaznamenává trasu.</p>
  <p>K orientaci lze použít <strong>buzolu</strong>, a to i elektronickou, například v mobilu. Použít lze pouze domluvenou mapu. Elektronická navigace ani elektronické mapy v mobilu či jiném zařízení nejsou povoleny.</p>
  </details>
  <details open>
  <summary>Bodování</summary>
- <p>Každý účastník má jeden zápis. Skupina, která běží společně a zapisuje jeden výsledek, se počítá jako jeden účastník. Body za kontrolu získávají jen ti, kteří ji našli.</p>
  <p><strong>Čím více účastníků kontrolu najde, tím méně bodů za ni každý z nich získá.</strong> Cena kontroly se vypočítá jako počet účastníků + 1 − počet účastníků, kteří ji našli. Pokud ze 14 účastníků najde kontrolu jen jeden, získá <b>14 bodů</b>. Najdou-li ji všichni, získá každý <b>1 bod</b>.</p>
  </details>
  <details open>
  <summary>Penalizace za pozdní doběh</summary>
- <p>Při zpoždění do 5 minut včetně se odečte třetina maximální ceny kontroly, tedy třetina počtu účastníků. Za každou další minutu se odečte stejný počet bodů. Třetina se zaokrouhluje na celé body, nejméně však na jeden bod.</p>
+ <p>Při zpoždění <strong>do 5 minut včetně se odečte třetina maximální ceny kontroly</strong>, tedy třetina počtu účastníků. Za <strong>každou další minutu se odečte stejný počet bodů</strong>. Třetina se zaokrouhluje na celé body, nejméně však na jeden bod.</p>
  <table aria-label="Příklady bodových srážek za zpoždění"><thead><tr><th>Účastníků</th><th>Včas</th><th>1–5 min</th><th>6 min</th><th>10 min</th></tr></thead><tbody>${[3,8,14,20].map(n=>`<tr><th>${n}</th>${[0,5,6,10].map(m=>`<td>${-penalty(n,m)}</td>`).join('')}</tr>`).join('')}</tbody></table>
- <p>Od součtu bodů za navštívené kontroly se odečte případná penalizace. Účastníci se stejným počtem bodů se dělí o pořadí.</p><p class="fine">U starších běháčků zachováváme srážky a bonusy zapsané v Excelu.</p>
+ <p>Od součtu bodů za navštívené kontroly se odečte případná penalizace za pozdní doběh. Účastníci se stejným počtem bodů se dělí o pořadí.</p>
  </details>
  <details>
  <summary>Proč se to jmenuje Běháček</summary>
