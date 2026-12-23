@@ -541,7 +541,8 @@
       }
     ],
     "locked": false,
-    "revision": 2
+    "revision": 3,
+    "description": "Trasy s běhajícími puntíky: https://play-map.com/event?id=1092&lang=czech"
   },
   {
     "id": "2023-12-31",
