@@ -74,6 +74,30 @@ function showReceipt(){
  if(panel.getBoundingClientRect().bottom>window.innerHeight)panel.scrollIntoView({block:'center'});
  else window.scrollTo(0,0);
 }
+function instructions(){
+ dialog('Pravidla Běháčku',`<article class="runRules">
+ <p>Cílem je oběhnout nebo obejít co nejvíc kontrol v časovém limitu. Většinou máš <strong>3 hodiny</strong>. Trasu i pořadí kontrol si volíš sám. Říká se tomu <em>scorelauf</em>.</p>
+ <h3>Před startem</h3>
+ <p>Nejdřív se domluvte, kde poběžíte. Používáme oblast o rozměrech <strong>5,8 × 3,6 km</strong> a mapu v měřítku přibližně <strong>1 : 14 000</strong>.</p>
+ <p>Každý účastník si předem sám vybere v mapě dohodnutý počet kontrol. Osvědčilo se nám <strong>20–30 kontrol celkem</strong>. Když běžíte ve třech, každý vybere třeba 7 až 9 kontrol.</p>
+ <h3>Co může být kontrolou?</h3>
+ <p>Vrchol, studánka, křižovatka výrazných cest nebo třeba hospoda. Hodí se cokoli, co jde jednoznačně popsat a najít v mapě i v terénu.</p>
+ <a href="https://mapy.cz/s/XWif" target="_blank" rel="noopener noreferrer">Ukázkové kontroly na mapě <span aria-hidden="true">↗</span></a>
+ <h3>Na startu</h3>
+ <p>Až se sejdete, zakreslete si navzájem kontroly do map. Od května 2017 si každý nechává <strong>jednu kontrolu na konec</strong>. Umístí ji až po zakreslení všech ostatních.</p>
+ <p>Ještě před prvním startem se dohodněte, jestli se čekající účastníci smějí dál dívat do mapy. Vybíhejte v libovolném pořadí s rozumným odstupem, třeba po pěti minutách.</p>
+ <h3>Na trati</h3>
+ <p>Čas si měří každý sám. Na kontrolách si věříme, stačí tvoje slovo. Nejlepší je se objektu kontroly dotknout. Pokud si nejsi jistý, že jsi na správném místě, můžeš si ho vyfotit.</p>
+ <p>Používej jen <strong>domluvenou mapu a buzolu</strong>. Buzola může být i elektronická, třeba v mobilu. Elektronická navigace ani mapa v mobilu nebo jiném zařízení povolené nejsou.</p>
+ <p>Trasu si pro pořádek zaznamenej v běžecké aplikaci bez použití navigace. Dřív se k tomu hodilo třeba Endomondo.</p>
+ <section>
+ <h3>Proč se to jmenuje Běháček</h3>
+ <p>Háňa použila tenhle název v e-mailu z 15. října 2015.</p>
+ <blockquote>„… zima uteče tak jako všechna roční období rychle a hle je tu jaro a s ním i další běháčky, to bude dobré 🙂“</blockquote>
+ <p>Zpočátku jsme tomu říkali „vlastní OB“ či nějak podobně, ale časem se ustálil název Běháček.</p>
+ </section>
+ </article>`);
+}
 function rules(){
  dialog('Jak se počítají body',`<article><h3>Čím vzácnější, tím cennější</h3>
  <p>Každý účastník má jeden zápis. Pokud běžíte společně a zapisujete jeden výsledek, počítáte se jako jeden účastník. Body dostanou jen ti, kteří kontrolu našli.</p>
@@ -329,6 +353,7 @@ document.addEventListener('click',async ev=>{
   }
   case 'reload':location.reload();break;
   case 'delete':askDelete(e);break;
+  case 'instructions':instructions();break;
   case 'rules':rules();break;
   case 'jump':$('.controlBar').scrollIntoView();break;
   case 'add':runForm(e||active());break;

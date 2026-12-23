@@ -23,6 +23,16 @@ dialog{background:var(--panel);border:none;color:var(--ink);border-radius:18px;p
 dialog::backdrop{background:#07131eb0;backdrop-filter:blur(3px)}
 .modalhead{margin-bottom:22px;gap:15px}
 .modalhead h2{font-size:28px}
+dialog:has(.runRules){padding-top:0}
+dialog:has(.runRules) .modalhead{position:sticky;top:0;background:var(--panel);padding:20px 0 14px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.runRules{line-height:1.55}
+.runRules h3{margin-top:24px}
+.runRules p{margin:9px 0 14px}
+.runRules a{width:fit-content;color:var(--open);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:40px}
+.runRules a:hover{color:var(--accent)}
+.runRules section{border-top:1px solid var(--line);margin-top:24px}
+.runRules blockquote{margin:16px 0;padding:12px 16px;border-left:3px solid var(--brand);background:var(--bg);font-style:italic}
+.runRules section p:last-child{margin-bottom:0}
 .close{border-radius:50%;background:var(--soft);width:36px;height:36px;flex-shrink:0}
 form{display:flex;flex-direction:column;gap:17px}
 input,textarea,select{display:block;width:100%;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-top:6px;font-size:16px;font-weight:400;min-width:0}
@@ -65,7 +75,8 @@ dialog table td,dialog table th{min-width:0;padding:9px}
  .wrap{width:90%}
  header .wrap{height:64px;gap:8px}
  .logo{font-size:21px}.logo svg{width:23px}
- nav{font-size:13px;margin-left:auto}
+ nav{font-size:13px;margin-left:auto;gap:16px}
+ nav .plain{min-height:44px}
  .hero .wrap{height:396px;justify-content:start;padding-top:32px}
  .hero h1{font-size:59px}.hero p{margin:9px 0 18px;font-size:17px}
  .hero .scenery{height:264px;top:auto;width:852px;right:-115px}

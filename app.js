@@ -56,7 +56,7 @@ function score(e){
 const button=(txt,act,cls='plain',extra='')=>`<button type="button" class="${cls}" data-act="${act}" ${extra}>${txt}</button>`;
 const add=(e)=>button(icon('plus',21)+'Zapsat můj běh','add','primary',e?'data-id="'+e.id+'"':active()?'':'disabled');
 const badge=e=>`<span class="badge ${e.locked?'':'open'}">${e.locked?icon('lock',14)+'Uzamčeno':'<i></i>Zápis otevřen'}</span>`;
-const header=()=>`<header><div class="wrap">${logo()}<nav><a href="#${view}" class="navhome">Běháčky</a>${button('Bodování','rules')}</nav></div></header>`;
+const header=()=>`<header><div class="wrap">${logo()}<nav><a href="#${view}" class="navhome">Běháčky</a>${button('Pravidla','instructions')}${button('Bodování','rules')}</nav></div></header>`;
 function footer(e){
  const editing=isEditing(e);
  const edit=e&&!e.locked&&!readOnly?button(editing?icon('check',16)+'Hotovo':icon('edit',16)+'Editovat','edit-controls',editing?'editing':'secondary','aria-pressed="'+editing+'"'):'';
