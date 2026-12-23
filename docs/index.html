@@ -106,15 +106,25 @@ dialog::backdrop{background:#07131eb0;backdrop-filter:blur(3px)}
 .modalhead{margin-bottom:22px;gap:15px}
 .modalhead h2{font-size:28px}
 dialog:has(.runRules){padding-top:0}
-dialog:has(.runRules) .modalhead{position:sticky;top:0;background:var(--panel);padding:20px 0 14px;border-bottom:1px solid var(--line);margin-bottom:16px}
+dialog:has(.runRules) .modalhead{position:sticky;top:0;background:var(--panel);padding:20px 0 14px;border-bottom:1px solid var(--line);margin-bottom:0;z-index:3}
 .runRules{line-height:1.55}
-.runRules h3{margin-top:24px}
+.runRules details{border-bottom:1px solid var(--line)}
+.runRules summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 3px 15px 0;cursor:pointer;list-style:none;font:700 18px/1.3 var(--heading);letter-spacing:-.02em}
+.runRules summary::-webkit-details-marker{display:none}
+.runRules summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(45deg) translate(-2px,-2px)}
+.runRules details[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.runRules summary:hover{color:var(--accent)}
+.runRules summary + p{margin-top:0}
+.runRules details[open]{padding-bottom:4px}
+.runRules thead th{position:static}
+@media(max-width:440px){
+ .runRules table :is(td,th){padding:8px 2px;font-size:13px}
+ .runRules table thead th{font-size:12px;line-height:1.3}
+}
 .runRules p{margin:9px 0 14px}
 .runRules a{width:fit-content;color:var(--open);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:40px}
 .runRules a:hover{color:var(--accent)}
-.runRules section{border-top:1px solid var(--line);margin-top:24px}
 .runRules blockquote{margin:16px 0;padding:12px 16px;border-left:3px solid var(--brand);background:var(--bg);font-style:italic}
-.runRules section p:last-child{margin-bottom:0}
 .close{border-radius:50%;background:var(--soft);width:36px;height:36px;flex-shrink:0}
 form{display:flex;flex-direction:column;gap:17px}
 input,textarea,select{display:block;width:100%;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-top:6px;font-size:16px;font-weight:400;min-width:0}
@@ -148,7 +158,7 @@ dialog table td,dialog table th{min-width:0;padding:9px}
  .v1 .row{grid-template-columns:88px 1fr 1fr 134px 18px}
 }
 @media(max-width:800px){
- header .wrap{height:68px;gap:16px}.navhome{display:none}.logo{font-size:24px;gap:6px}.logo svg{width:29px;height:32px}
+ header .wrap{height:68px;gap:16px}.logo{font-size:24px;gap:6px}.logo svg{width:29px;height:32px}
  .v1 .row{grid-template-columns:76px 1fr 134px 18px}.v1 .row .meta{display:none}.v1 .thumb{height:58px}
  .hero .scenery{right:-10%}.hero .wrap{min-height:320px}.hero h1{font-size:68px}
  .hero .scenery:after{background:linear-gradient(90deg,var(--paper) 23%,color-mix(in srgb,var(--paper) 92%,transparent) 48%,transparent 72%)}
@@ -157,7 +167,7 @@ dialog table td,dialog table th{min-width:0;padding:9px}
  .wrap{width:90%}
  header .wrap{height:64px;gap:8px}
  .logo{font-size:21px}.logo svg{width:23px}
- nav{font-size:13px;margin-left:auto;gap:16px}
+ nav{font-size:13px;margin-left:auto}
  nav .plain{min-height:44px}
  .hero .wrap{height:396px;justify-content:start;padding-top:32px}
  .hero h1{font-size:59px}.hero p{margin:9px 0 18px;font-size:17px}
@@ -1193,7 +1203,7 @@ function score(e){
 const button=(txt,act,cls='plain',extra='')=>`<button type="button" class="${cls}" data-act="${act}" ${extra}>${txt}</button>`;
 const add=(e)=>button(icon('plus',21)+'Zapsat můj běh','add','primary',e?'data-id="'+e.id+'"':active()?'':'disabled');
 const badge=e=>`<span class="badge ${e.locked?'':'open'}">${e.locked?icon('lock',14)+'Uzamčeno':'<i></i>Zápis otevřen'}</span>`;
-const header=()=>`<header><div class="wrap">${logo()}<nav><a href="#${view}" class="navhome">Běháčky</a>${button('Pravidla','instructions')}${button('Bodování','rules')}</nav></div></header>`;
+const header=()=>`<header><div class="wrap">${logo()}<nav>${button('Pravidla','rules')}</nav></div></header>`;
 function footer(e){
  const editing=isEditing(e);
  const edit=e&&!e.locked&&!readOnly?button(editing?icon('check',16)+'Hotovo':icon('edit',16)+'Editovat','edit-controls',editing?'editing':'secondary','aria-pressed="'+editing+'"'):'';
@@ -1734,37 +1744,51 @@ function showReceipt(){
  if(panel.getBoundingClientRect().bottom>window.innerHeight)panel.scrollIntoView({block:'center'});
  else window.scrollTo(0,0);
 }
-function instructions(){
+function rules(){
  dialog('Pravidla Běháčku',`<article class="runRules">
+ <details open>
+ <summary>Bodování</summary>
+ <p>Každý účastník má jeden zápis. Pokud běžíte společně a zapisujete jeden výsledek, počítáte se jako jeden účastník. Body dostanou jen ti, kteří kontrolu našli.</p>
+ <p><strong>Čím vzácnější, tím cennější.</strong> Cena kontroly je počet účastníků + 1 − počet účastníků, kteří ji našli. Při 14 účastnících má osamělý nález cenu <b>14 bodů</b>. Když kontrolu najde všech 14 účastníků, každý získá <b>1 bod</b>.</p>
+ </details>
+ <details open>
+ <summary>Penalizace za pozdní doběh</summary>
+ <p>Za prvních 1 až 5 minut dohromady se odečte třetina počtu účastníků, zaokrouhlená na celé body, nejméně jeden bod. Každá další minuta stojí stejně.</p>
+ <table aria-label="Příklady bodových srážek za zpoždění"><thead><tr><th>Účastníků</th><th>Včas</th><th>1–5 min</th><th>6 min</th><th>10 min</th></tr></thead><tbody>${[3,8,14,20].map(n=>`<tr><th>${n}</th>${[0,5,6,10].map(m=>`<td>${-penalty(n,m)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+ <p>Skóre je součet získaných bodů po odečtení penalizace. Účastníci se stejným skóre sdílejí pořadí.</p><p class="fine">U starších běhů zachováváme zapsané srážky a bonusy z Excelu.</p>
+ </details>
+ <details>
+ <summary>Jak se běží</summary>
  <p>Cílem je oběhnout nebo obejít co nejvíc kontrol v časovém limitu. Většinou máš <strong>3 hodiny</strong>. Trasu i pořadí kontrol si volíš sám. Říká se tomu <em>scorelauf</em>.</p>
- <h3>Před startem</h3>
+ </details>
+ <details>
+ <summary>Před startem</summary>
  <p>Nejdřív se domluvte, kde poběžíte. Používáme oblast o rozměrech <strong>5,8 × 3,6 km</strong> a mapu v měřítku přibližně <strong>1 : 14 000</strong>.</p>
  <p>Každý účastník si předem sám vybere v mapě dohodnutý počet kontrol. Osvědčilo se nám <strong>20–30 kontrol celkem</strong>. Když běžíte ve třech, každý vybere třeba 7 až 9 kontrol.</p>
- <h3>Co může být kontrolou?</h3>
+ </details>
+ <details>
+ <summary>Co může být kontrolou?</summary>
  <p>Vrchol, studánka, křižovatka výrazných cest nebo třeba hospoda. Hodí se cokoli, co jde jednoznačně popsat a najít v mapě i v terénu.</p>
  <a href="https://mapy.cz/s/XWif" target="_blank" rel="noopener noreferrer">Ukázkové kontroly na mapě <span aria-hidden="true">↗</span></a>
- <h3>Na startu</h3>
+ </details>
+ <details>
+ <summary>Na startu</summary>
  <p>Až se sejdete, zakreslete si navzájem kontroly do map. Od května 2017 si každý nechává <strong>jednu kontrolu na konec</strong>. Umístí ji až po zakreslení všech ostatních.</p>
  <p>Ještě před prvním startem se dohodněte, jestli se čekající účastníci smějí dál dívat do mapy. Vybíhejte v libovolném pořadí s rozumným odstupem, třeba po pěti minutách.</p>
- <h3>Na trati</h3>
+ </details>
+ <details>
+ <summary>Na trati</summary>
  <p>Čas si měří každý sám. Na kontrolách si věříme, stačí tvoje slovo. Nejlepší je se objektu kontroly dotknout. Pokud si nejsi jistý, že jsi na správném místě, můžeš si ho vyfotit.</p>
  <p>Používej jen <strong>domluvenou mapu a buzolu</strong>. Buzola může být i elektronická, třeba v mobilu. Elektronická navigace ani mapa v mobilu nebo jiném zařízení povolené nejsou.</p>
  <p>Trasu si pro pořádek zaznamenej v běžecké aplikaci bez použití navigace. Dřív se k tomu hodilo třeba Endomondo.</p>
- <section>
- <h3>Proč se to jmenuje Běháček</h3>
+ </details>
+ <details>
+ <summary>Proč se to jmenuje Běháček</summary>
  <p>Háňa použila tenhle název v e-mailu z 15. října 2015.</p>
  <blockquote>„… zima uteče tak jako všechna roční období rychle a hle je tu jaro a s ním i další běháčky, to bude dobré 🙂“</blockquote>
  <p>Zpočátku jsme tomu říkali „vlastní OB“ či nějak podobně, ale časem se ustálil název Běháček.</p>
- </section>
+ </details>
  </article>`);
-}
-function rules(){
- dialog('Jak se počítají body',`<article><h3>Čím vzácnější, tím cennější</h3>
- <p>Každý účastník má jeden zápis. Pokud běžíte společně a zapisujete jeden výsledek, počítáte se jako jeden účastník. Body dostanou jen ti, kteří kontrolu našli.</p>
- <p>Cena kontroly je počet účastníků + 1 − počet účastníků, kteří ji našli. Při 14 účastnících má osamělý nález cenu <b>14 bodů</b>. Když kontrolu najde všech 14 účastníků, každý získá <b>1 bod</b>.</p>
- <h3>Pozdní doběh</h3><p>Za prvních 1 až 5 minut dohromady se odečte třetina počtu účastníků, zaokrouhlená na celé body, nejméně jeden bod. Každá další minuta stojí stejně.</p>
- <table><thead><tr><th>Účastníků</th><th>Včas</th><th>1–5 min</th><th>6 min</th><th>10 min</th></tr></thead><tbody>${[3,8,14,20].map(n=>`<tr><th>${n}</th>${[0,5,6,10].map(m=>`<td>${-penalty(n,m)}</td>`).join('')}</tr>`).join('')}</tbody></table>
- <p>Skóre je součet získaných bodů po odečtení penalizace. Účastníci se stejným skóre sdílejí pořadí.</p><p class="fine">U starších běhů zachováváme zapsané srážky a bonusy z Excelu.</p></article>`)
 }
 // A separate dialog keeps a pending form or photo intact if the session expires.
 function signIn(){
@@ -2013,7 +2037,6 @@ document.addEventListener('click',async ev=>{
   }
   case 'reload':location.reload();break;
   case 'delete':askDelete(e);break;
-  case 'instructions':instructions();break;
   case 'rules':rules();break;
   case 'jump':$('.controlBar').scrollIntoView();break;
   case 'add':runForm(e||active());break;
