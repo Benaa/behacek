@@ -32,7 +32,7 @@
     27,
     28
   ],
-  "locked": false,
-  "revision": 3,
+  "locked": true,
+  "revision": 4,
   "description": "Trasy s běhajícími puntíky: https://play-map.com/event?id=1092&lang=czech"
 }
