@@ -1,6 +1,6 @@
 /* Shared event and forms */
 .detail{padding-top:30px}
-.back{width:max-content;margin-bottom:32px;font-weight:600}
+.detail>.logo{min-height:44px;margin-bottom:26px}
 .headline{margin-bottom:36px;border-bottom:1px solid var(--line);padding-bottom:30px;flex-wrap:wrap;gap:20px}
 .headline h1{font-size:clamp(38px,5vw,70px);margin:8px 0 16px}
 .eyebrow{flex-wrap:wrap;gap:16px;font-weight:600}
@@ -76,17 +76,14 @@ dialog table td,dialog table th{min-width:0;padding:9px}
  .v1 .row{grid-template-columns:88px 1fr 1fr 134px 18px}
 }
 @media(max-width:800px){
- header .wrap{height:68px;gap:16px}.logo{font-size:24px;gap:6px}.logo svg{width:29px;height:32px}
+ .logo{font-size:24px;gap:6px}.logo svg{width:29px;height:32px}
  .v1 .row{grid-template-columns:76px 1fr 134px 18px}.v1 .row .meta{display:none}.v1 .thumb{height:58px}
  .hero .scenery{right:-10%}.hero .wrap{min-height:320px}.hero h1{font-size:68px}
  .hero .scenery:after{background:linear-gradient(90deg,var(--paper) 23%,color-mix(in srgb,var(--paper) 92%,transparent) 48%,transparent 72%)}
 }
 @media(max-width:600px){
  .wrap{width:90%}
- header .wrap{height:64px;gap:8px}
  .logo{font-size:21px}.logo svg{width:23px}
- nav{font-size:13px;margin-left:auto}
- nav .plain{min-height:44px}
  .hero .wrap{height:396px;justify-content:start;padding-top:32px}
  .hero h1{font-size:59px}.hero p{margin:9px 0 18px;font-size:17px}
  .hero .scenery{height:264px;top:auto;width:852px;right:-115px}
@@ -102,13 +99,12 @@ dialog table td,dialog table th{min-width:0;padding:9px}
  .v1 .thumb{height:52px}.row .badge{padding:5px 8px;font-size:11px;gap:4px;justify-self:end}
 .actions{gap:15px;margin-top:18px;font-size:14px}
  footer.wrap{font-size:12px;margin-top:28px;gap:18px}footer button{flex-shrink:0}
- .detail{padding-top:18px}.back{margin-bottom:24px}.headline{margin-bottom:24px;padding-bottom:24px}
+ .detail{padding-top:10px}.detail>.logo{margin-bottom:17px}.headline{margin-bottom:24px;padding-bottom:24px}
  dialog{padding:18px}.modalhead{margin-bottom:16px}.modalhead h2{font-size:23px}
  .checks{gap:5px}.checks span{height:40px}.pair{flex-wrap:wrap}.pair label{flex-basis:130px}
  #toast:not(:empty){width:90%;text-align:center}.adminlist .secondary{padding:8px;font-size:13px}
 }
 @media(max-width:410px){
- header .wrap{width:94%}
 .v1 .row{grid-template-columns:48px 1fr 99px;padding:10px;gap:7px}
  .tab{padding:6px}
  .logo{font-size:19px}
@@ -152,7 +148,7 @@ dialog table td,dialog table th{min-width:0;padding:9px}
  .detail>.top{flex-wrap:wrap}
 }
 .controlTools,.adminActions,.deleteActions,.checkpoints{display:flex;align-items:center;gap:12px}
-.footerActions{display:flex;align-items:center;gap:24px}
+.footerActions{display:flex;align-items:center;gap:24px;margin-left:auto}
 .footerActions button{min-height:44px;font-size:14px}
 .footerActions button[data-act=edit-controls]{padding:8px 14px;border-radius:10px}
 .matrix thead th{padding:0}
@@ -197,6 +193,9 @@ dialog table td,dialog table th{min-width:0;padding:9px}
 @media(max-width:800px){.headline>.primary{margin-top:0}.eventInfo{flex-basis:100%}}
 @media(max-width:600px){
  footer.wrap{flex-direction:column-reverse;gap:12px}
+ footer.homeFooter{grid-template-columns:minmax(0,1fr) auto;row-gap:4px;padding-block:16px}
+ .homeFooter .footerRules{grid-column:1/-1;grid-row:2}
+ .homeFooter .footerActions{grid-column:2;grid-row:1;width:auto}
  .footerActions{width:100%;justify-content:flex-end;gap:18px}
  .footerActions [data-act=edit-controls]{margin-right:auto}
  .matrix .sortColumn{gap:3px;padding-inline:3px}

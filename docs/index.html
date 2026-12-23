@@ -11,7 +11,7 @@
 body{margin:0;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}
 button,input,textarea,select{font:inherit;color:inherit}
 button,a{cursor:pointer;transition:background .16s,color .16s,box-shadow .16s,transform .16s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-button,a,.meta span,.badge,.actions,.eyebrow,.pair,.top,.modalhead,.listTitle,.headline,.end,.searchbar,nav,header .wrap,footer,.rank{display:flex;align-items:center;gap:9px}
+button,a,.meta span,.badge,.actions,.eyebrow,.pair,.top,.modalhead,.listTitle,.headline,.end,.searchbar,footer,.rank{display:flex;align-items:center;gap:9px}
 button{border:none;background:none;padding:0;justify-content:center;font-weight:600}
 a{text-decoration:none;color:inherit}
 button:hover,a:hover{color:var(--accent)}
@@ -22,14 +22,10 @@ svg{display:block;flex-shrink:0}
 svg:not(.icon){pointer-events:none}
 h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--heading);line-height:1.13;letter-spacing:-.04em}
 h2{font-size:clamp(26px,2.4vw,36px)}h3{font-size:21px;letter-spacing:-.025em}
-small,.fine,time,.meta,.back,footer,.note{color:var(--sub);font-size:14px}
+small,.fine,time,.meta,footer,.note{color:var(--sub);font-size:14px}
 h1,h3,td,th,.rank,.adminlist b{overflow-wrap:anywhere}
 .wrap{width:min(1140px,88%);margin:0 auto}
-header{background:var(--panel);border-bottom:1px solid var(--line);position:relative;z-index:5}
-header .wrap{height:78px;gap:54px}
 .logo{font-size:27px;font-weight:750;letter-spacing:-1px;width:fit-content;line-height:1.15}
-nav{margin-left:auto;gap:30px;font-size:15px;font-weight:600}
-nav .plain{color:var(--sub)}nav .plain:hover{color:var(--accent)}
 .secondary{padding:10px 15px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .secondary:hover{background:var(--soft)}
 .actions{gap:24px;flex-wrap:wrap;margin-top:28px}
@@ -39,6 +35,8 @@ nav .plain{color:var(--sub)}nav .plain:hover{color:var(--accent)}
 .hero{--paper:#f8f6e8;background:var(--paper)}
 .hero.night{color:#f3f6ff}
 .hero.night small{color:#d8e8f4}
+.homeFooter{display:grid;grid-template-columns:1fr auto 1fr}
+.footerRules{grid-column:2;justify-self:center;min-height:44px;padding:0 12px;font-size:15px;text-decoration:underline;text-underline-offset:4px}
 footer .weatherSource{display:inline;text-decoration:underline;text-underline-offset:2px}
 .scenery .precip{animation:weatherFall 8s linear infinite}
 .scenery .precip:has(.drops){animation-duration:1.1s}
@@ -82,7 +80,7 @@ footer.wrap{margin:50px auto 0;border-top:1px solid var(--line);padding:25px 0 3
 
 /* Shared event and forms */
 .detail{padding-top:30px}
-.back{width:max-content;margin-bottom:32px;font-weight:600}
+.detail>.logo{min-height:44px;margin-bottom:26px}
 .headline{margin-bottom:36px;border-bottom:1px solid var(--line);padding-bottom:30px;flex-wrap:wrap;gap:20px}
 .headline h1{font-size:clamp(38px,5vw,70px);margin:8px 0 16px}
 .eyebrow{flex-wrap:wrap;gap:16px;font-weight:600}
@@ -158,17 +156,14 @@ dialog table td,dialog table th{min-width:0;padding:9px}
  .v1 .row{grid-template-columns:88px 1fr 1fr 134px 18px}
 }
 @media(max-width:800px){
- header .wrap{height:68px;gap:16px}.logo{font-size:24px;gap:6px}.logo svg{width:29px;height:32px}
+ .logo{font-size:24px;gap:6px}.logo svg{width:29px;height:32px}
  .v1 .row{grid-template-columns:76px 1fr 134px 18px}.v1 .row .meta{display:none}.v1 .thumb{height:58px}
  .hero .scenery{right:-10%}.hero .wrap{min-height:320px}.hero h1{font-size:68px}
  .hero .scenery:after{background:linear-gradient(90deg,var(--paper) 23%,color-mix(in srgb,var(--paper) 92%,transparent) 48%,transparent 72%)}
 }
 @media(max-width:600px){
  .wrap{width:90%}
- header .wrap{height:64px;gap:8px}
  .logo{font-size:21px}.logo svg{width:23px}
- nav{font-size:13px;margin-left:auto}
- nav .plain{min-height:44px}
  .hero .wrap{height:396px;justify-content:start;padding-top:32px}
  .hero h1{font-size:59px}.hero p{margin:9px 0 18px;font-size:17px}
  .hero .scenery{height:264px;top:auto;width:852px;right:-115px}
@@ -184,13 +179,12 @@ dialog table td,dialog table th{min-width:0;padding:9px}
  .v1 .thumb{height:52px}.row .badge{padding:5px 8px;font-size:11px;gap:4px;justify-self:end}
 .actions{gap:15px;margin-top:18px;font-size:14px}
  footer.wrap{font-size:12px;margin-top:28px;gap:18px}footer button{flex-shrink:0}
- .detail{padding-top:18px}.back{margin-bottom:24px}.headline{margin-bottom:24px;padding-bottom:24px}
+ .detail{padding-top:10px}.detail>.logo{margin-bottom:17px}.headline{margin-bottom:24px;padding-bottom:24px}
  dialog{padding:18px}.modalhead{margin-bottom:16px}.modalhead h2{font-size:23px}
  .checks{gap:5px}.checks span{height:40px}.pair{flex-wrap:wrap}.pair label{flex-basis:130px}
  #toast:not(:empty){width:90%;text-align:center}.adminlist .secondary{padding:8px;font-size:13px}
 }
 @media(max-width:410px){
- header .wrap{width:94%}
 .v1 .row{grid-template-columns:48px 1fr 99px;padding:10px;gap:7px}
  .tab{padding:6px}
  .logo{font-size:19px}
@@ -234,7 +228,7 @@ dialog table td,dialog table th{min-width:0;padding:9px}
  .detail>.top{flex-wrap:wrap}
 }
 .controlTools,.adminActions,.deleteActions,.checkpoints{display:flex;align-items:center;gap:12px}
-.footerActions{display:flex;align-items:center;gap:24px}
+.footerActions{display:flex;align-items:center;gap:24px;margin-left:auto}
 .footerActions button{min-height:44px;font-size:14px}
 .footerActions button[data-act=edit-controls]{padding:8px 14px;border-radius:10px}
 .matrix thead th{padding:0}
@@ -279,6 +273,9 @@ dialog table td,dialog table th{min-width:0;padding:9px}
 @media(max-width:800px){.headline>.primary{margin-top:0}.eventInfo{flex-basis:100%}}
 @media(max-width:600px){
  footer.wrap{flex-direction:column-reverse;gap:12px}
+ footer.homeFooter{grid-template-columns:minmax(0,1fr) auto;row-gap:4px;padding-block:16px}
+ .homeFooter .footerRules{grid-column:1/-1;grid-row:2}
+ .homeFooter .footerActions{grid-column:2;grid-row:1;width:auto}
  .footerActions{width:100%;justify-content:flex-end;gap:18px}
  .footerActions [data-act=edit-controls]{margin-right:auto}
  .matrix .sortColumn{gap:3px;padding-inline:3px}
@@ -1175,7 +1172,7 @@ const icons={
  eye:'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
  qr:'M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM6 6h.01M18 6h.01M6 18h.01M12 3v2m0 4v3H8m-5 0h1m8 3v3h3v3m-3 0h.01M15 15h3v-3h3m0 4v2h-3v3h3',
  trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
- plus:'M12 5v14M5 12h14',right:'M5 12h14m-6-6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',
+ plus:'M12 5v14M5 12h14',right:'M5 12h14m-6-6 6 6-6 6',
  arrow:'M9 5l7 7-7 7',down:'M6 9l6 6 6-6',close:'M6 6l12 12M6 18 18 6',
  team:'M15 20v-1a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v1M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4a3.5 3.5 0 0 1 0 7M18 14a5 5 0 0 1 4 5v1',
  flag:'M5 21V4m0 0c5-5 9 5 15 0v10c-6 5-10-5-15 0',
@@ -1187,7 +1184,7 @@ const icons={
  search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0M16 16l6 6',
 };
 const icon=(k,s=18)=>`<svg class="icon" width="${s}" height="${s}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`;
-const logo=()=>`<a href="#${view}" class="logo"><svg width="37" height="37" viewBox="-51 -51 102 102" aria-hidden="true">${pinHead()}</svg>Běháček</a>`;
+const logo=()=>`<a href="#${view}" class="logo" aria-label="Běháček – zpět na seznam" title="Zpět na seznam běháčků"><svg width="37" height="37" viewBox="-51 -51 102 102" aria-hidden="true">${pinHead()}</svg>Běháček</a>`;
 function penalty(n,m){return m>0 ? Math.max(1,Math.round(n/3))*Math.max(1,m-4):0}
 function score(e){
   const values={},n=e.runs.length;
@@ -1203,12 +1200,14 @@ function score(e){
 const button=(txt,act,cls='plain',extra='')=>`<button type="button" class="${cls}" data-act="${act}" ${extra}>${txt}</button>`;
 const add=(e)=>button(icon('plus',21)+'Zapsat můj běh','add','primary',e?'data-id="'+e.id+'"':active()?'':'disabled');
 const badge=e=>`<span class="badge ${e.locked?'':'open'}">${e.locked?icon('lock',14)+'Uzamčeno':'<i></i>Zápis otevřen'}</span>`;
-const header=()=>`<header><div class="wrap">${logo()}<nav>${button('Pravidla','rules')}</nav></div></header>`;
 function footer(e){
  const editing=isEditing(e);
  const edit=e&&!e.locked&&!readOnly?button(editing?icon('check',16)+'Hotovo':icon('edit',16)+'Editovat','edit-controls',editing?'editing':'secondary','aria-pressed="'+editing+'"'):'';
- const status=online?(readOnly?'Jen pro čtení':'Veřejné výsledky'):(storageOK?'Změny se ukládají jen v tomto prohlížeči':'Ukládání v prohlížeči není dostupné');
- return `<footer class="wrap"><span>Běháček · ${status}${online&&!e?' · <a class="weatherSource" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>':''}</span>
+ const status=online?(readOnly?'Jen pro čtení':''):(storageOK?'Změny se ukládají jen v tomto prohlížeči':'Ukládání v prohlížeči není dostupné');
+ const weather=online&&!e?'<a class="weatherSource" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>':'';
+ return `<footer class="wrap${e?'':' homeFooter'}">
+ ${status||weather?`<span>${status}${status&&weather?' · ':''}${weather}</span>`:''}
+ ${e?'':button('Pravidla','rules','footerRules')}
  <div class="footerActions"><a class="poster" href="./behacek-qr.pdf" target="_blank" rel="noopener" aria-label="Plakát s QR kódem k tisku (PDF, A4)" title="Plakát s QR kódem k tisku (PDF, A4)">${icon('qr',22)}</a>${edit}${readOnly?button('Načíst znovu','reload'):button(icon('admin',16)+'Administrace','admin')}</div></footer>`;
 }
 const meta=e=>e.archive?`<span>${icon('cal',16)}Z kroniky</span>`:`<span>${icon('team',16)}${count(e)}</span><span>${icon('flag',16)}${controls(e)}</span>`;
@@ -1241,7 +1240,7 @@ function home(){
  const a=active();
  const list=`<div id="list">${events.map(row).join('')||'<p class="empty">Zatím tu není žádný běháček.</p>'}</div>`;
  const cta=readOnly?'<small>Výsledky jsou k prohlížení.</small>':add()+(!a?'<small>Zápis je uzavřený.</small>':'');
- return `${header()}<main><section class="hero"><div class="scenery" aria-hidden="true"></div><div class="wrap">
+ return `<main><section class="hero"><div class="scenery" aria-hidden="true"></div><div class="wrap">
  <h1>Běháček</h1>${cta}</div><button class="motion" type="button" aria-label="Pozastavit animaci krajiny"><svg viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="M4 3H8V17H4ZM12 3H16V17H12Z"/></svg></button>
  <button class="shuffle" type="button" aria-label="Náhodné počasí a střídání dne a noci" title="Náhodné počasí a střídání dne a noci" aria-pressed="false">
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6H5C11 6 13 18 19 18H21M3 18H5Q8 18 10 14.5M14 9.5Q16 6 19 6H21M18 3L21 6L18 9M18 15L21 18L18 21"/></svg>
@@ -1373,7 +1372,7 @@ function detail(e){
  const entries=rows.slice().sort((a,b)=>a.i-b.i);
  const extra=rows.some(r=>r.bonus);
  const hasFixed=rows.some(r=>r.fixed!=null&&r.fixed>0);
- return `${header()}<main class="wrap detail"><a class="back" href="#${view}">${icon('back')}Všechny běháčky</a>
+ return `<main class="wrap detail">${logo()}
  <div class="headline"><div class="eventInfo"><div class="eventTitle">${eventCover(e)}<div class="eyebrow">${longDate(e)} ${badge(e)}</div><h1>${h(e.name)}</h1><div class="meta">${meta(e)}</div></div>${saved}${description(e)}</div>${e.locked||readOnly||saved?'':add(e)}</div>
  ${e.archive?`<section class="box archive"><h2>Z kroniky</h2><p>Vítěz · ${h(e.winner||'Neuveden')}</p><p>${h(e.note)}</p><small>Rozpis kontrol se nedochoval.</small></section>`:
  !rows.length?'<p class="empty">Zatím tu není žádný zapsaný běh.</p>':
@@ -1401,7 +1400,7 @@ function detail(e){
 }
 function render(){
  if(online&&['loading','error'].includes(loadState)){
-  $('#app').innerHTML=header()+'<main class="wrap empty">'+(loadState==='loading'?'Načítám běháčky…':'Výsledky se nepodařilo načíst. '+button('Zkusit znovu','reload','secondary'))+'</main>';
+  $('#app').innerHTML='<main class="wrap empty">'+(loadState==='loading'?'Načítám běháčky…':'Výsledky se nepodařilo načíst. '+button('Zkusit znovu','reload','secondary'))+'</main>';
   return;
  }
  const [,id]=location.hash.slice(1).split('/');

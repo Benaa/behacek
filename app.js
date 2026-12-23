@@ -28,7 +28,7 @@ const icons={
  eye:'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
  qr:'M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM6 6h.01M18 6h.01M6 18h.01M12 3v2m0 4v3H8m-5 0h1m8 3v3h3v3m-3 0h.01M15 15h3v-3h3m0 4v2h-3v3h3',
  trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
- plus:'M12 5v14M5 12h14',right:'M5 12h14m-6-6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',
+ plus:'M12 5v14M5 12h14',right:'M5 12h14m-6-6 6 6-6 6',
  arrow:'M9 5l7 7-7 7',down:'M6 9l6 6 6-6',close:'M6 6l12 12M6 18 18 6',
  team:'M15 20v-1a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v1M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4a3.5 3.5 0 0 1 0 7M18 14a5 5 0 0 1 4 5v1',
  flag:'M5 21V4m0 0c5-5 9 5 15 0v10c-6 5-10-5-15 0',
@@ -40,7 +40,7 @@ const icons={
  search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0M16 16l6 6',
 };
 const icon=(k,s=18)=>`<svg class="icon" width="${s}" height="${s}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`;
-const logo=()=>`<a href="#${view}" class="logo"><svg width="37" height="37" viewBox="-51 -51 102 102" aria-hidden="true">${pinHead()}</svg>Běháček</a>`;
+const logo=()=>`<a href="#${view}" class="logo" aria-label="Běháček – zpět na seznam" title="Zpět na seznam běháčků"><svg width="37" height="37" viewBox="-51 -51 102 102" aria-hidden="true">${pinHead()}</svg>Běháček</a>`;
 function penalty(n,m){return m>0 ? Math.max(1,Math.round(n/3))*Math.max(1,m-4):0}
 function score(e){
   const values={},n=e.runs.length;
@@ -56,12 +56,14 @@ function score(e){
 const button=(txt,act,cls='plain',extra='')=>`<button type="button" class="${cls}" data-act="${act}" ${extra}>${txt}</button>`;
 const add=(e)=>button(icon('plus',21)+'Zapsat můj běh','add','primary',e?'data-id="'+e.id+'"':active()?'':'disabled');
 const badge=e=>`<span class="badge ${e.locked?'':'open'}">${e.locked?icon('lock',14)+'Uzamčeno':'<i></i>Zápis otevřen'}</span>`;
-const header=()=>`<header><div class="wrap">${logo()}<nav>${button('Pravidla','rules')}</nav></div></header>`;
 function footer(e){
  const editing=isEditing(e);
  const edit=e&&!e.locked&&!readOnly?button(editing?icon('check',16)+'Hotovo':icon('edit',16)+'Editovat','edit-controls',editing?'editing':'secondary','aria-pressed="'+editing+'"'):'';
- const status=online?(readOnly?'Jen pro čtení':'Veřejné výsledky'):(storageOK?'Změny se ukládají jen v tomto prohlížeči':'Ukládání v prohlížeči není dostupné');
- return `<footer class="wrap"><span>Běháček · ${status}${online&&!e?' · <a class="weatherSource" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>':''}</span>
+ const status=online?(readOnly?'Jen pro čtení':''):(storageOK?'Změny se ukládají jen v tomto prohlížeči':'Ukládání v prohlížeči není dostupné');
+ const weather=online&&!e?'<a class="weatherSource" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>':'';
+ return `<footer class="wrap${e?'':' homeFooter'}">
+ ${status||weather?`<span>${status}${status&&weather?' · ':''}${weather}</span>`:''}
+ ${e?'':button('Pravidla','rules','footerRules')}
  <div class="footerActions"><a class="poster" href="./behacek-qr.pdf" target="_blank" rel="noopener" aria-label="Plakát s QR kódem k tisku (PDF, A4)" title="Plakát s QR kódem k tisku (PDF, A4)">${icon('qr',22)}</a>${edit}${readOnly?button('Načíst znovu','reload'):button(icon('admin',16)+'Administrace','admin')}</div></footer>`;
 }
 const meta=e=>e.archive?`<span>${icon('cal',16)}Z kroniky</span>`:`<span>${icon('team',16)}${count(e)}</span><span>${icon('flag',16)}${controls(e)}</span>`;
@@ -94,7 +96,7 @@ function home(){
  const a=active();
  const list=`<div id="list">${events.map(row).join('')||'<p class="empty">Zatím tu není žádný běháček.</p>'}</div>`;
  const cta=readOnly?'<small>Výsledky jsou k prohlížení.</small>':add()+(!a?'<small>Zápis je uzavřený.</small>':'');
- return `${header()}<main><section class="hero"><div class="scenery" aria-hidden="true"></div><div class="wrap">
+ return `<main><section class="hero"><div class="scenery" aria-hidden="true"></div><div class="wrap">
  <h1>Běháček</h1>${cta}</div><button class="motion" type="button" aria-label="Pozastavit animaci krajiny"><svg viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="M4 3H8V17H4ZM12 3H16V17H12Z"/></svg></button>
  <button class="shuffle" type="button" aria-label="Náhodné počasí a střídání dne a noci" title="Náhodné počasí a střídání dne a noci" aria-pressed="false">
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6H5C11 6 13 18 19 18H21M3 18H5Q8 18 10 14.5M14 9.5Q16 6 19 6H21M18 3L21 6L18 9M18 15L21 18L18 21"/></svg>
@@ -226,7 +228,7 @@ function detail(e){
  const entries=rows.slice().sort((a,b)=>a.i-b.i);
  const extra=rows.some(r=>r.bonus);
  const hasFixed=rows.some(r=>r.fixed!=null&&r.fixed>0);
- return `${header()}<main class="wrap detail"><a class="back" href="#${view}">${icon('back')}Všechny běháčky</a>
+ return `<main class="wrap detail">${logo()}
  <div class="headline"><div class="eventInfo"><div class="eventTitle">${eventCover(e)}<div class="eyebrow">${longDate(e)} ${badge(e)}</div><h1>${h(e.name)}</h1><div class="meta">${meta(e)}</div></div>${saved}${description(e)}</div>${e.locked||readOnly||saved?'':add(e)}</div>
  ${e.archive?`<section class="box archive"><h2>Z kroniky</h2><p>Vítěz · ${h(e.winner||'Neuveden')}</p><p>${h(e.note)}</p><small>Rozpis kontrol se nedochoval.</small></section>`:
  !rows.length?'<p class="empty">Zatím tu není žádný zapsaný běh.</p>':
@@ -254,7 +256,7 @@ function detail(e){
 }
 function render(){
  if(online&&['loading','error'].includes(loadState)){
-  $('#app').innerHTML=header()+'<main class="wrap empty">'+(loadState==='loading'?'Načítám běháčky…':'Výsledky se nepodařilo načíst. '+button('Zkusit znovu','reload','secondary'))+'</main>';
+  $('#app').innerHTML='<main class="wrap empty">'+(loadState==='loading'?'Načítám běháčky…':'Výsledky se nepodařilo načíst. '+button('Zkusit znovu','reload','secondary'))+'</main>';
   return;
  }
  const [,id]=location.hash.slice(1).split('/');
