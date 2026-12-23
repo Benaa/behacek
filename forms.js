@@ -76,6 +76,31 @@ function showReceipt(){
 }
 function rules(){
  dialog('Pravidla Běháčku',`<article class="runRules">
+ <details>
+ <summary>Jak se běží</summary>
+ <p>Úkolem je v časovém limitu (většinou <strong>3 hodiny</strong>) oběhnout nebo obejít co nejvíce kontrol. Trasa je volná, pořadí kontrol si každý volí sám (<em>scorelauf</em>).</p>
+ </details>
+ <details>
+ <summary>Před startem</summary>
+ <p>Před startem se zvolí oblast, ve které se poběží. Oblast, kterou obvykle používáme, má rozměry <strong>5,8 × 3,6 km</strong> a měřítko mapy je přibližně <strong>1 : 14 000</strong>.</p>
+ <p>Každý účastník si předem sám vybere v mapě dohodnutý počet míst (kontrol). Zkušenost ukazuje, že přiměřený počet je <strong>20 až 30 kontrol celkem</strong>. Například při třech účastnících vybírá každý podle dohody 7 až 9 kontrol.</p>
+ <p>Když se účastníci na startu sejdou, navzájem si zakreslí kontroly do svých map. V květnu 2017 jsme zavedli pravidlo, že <strong>jednu kontrolu</strong> každý umísťuje až po zakreslení všech ostatních.</p>
+ </details>
+ <details>
+ <summary>Co může být kontrolou?</summary>
+ <p>Kontrolou může být například vrchol, výrazný objekt v mapě, studánka, křížení výrazných cest, hospoda… Zkrátka cokoli, co je jasně určené a dá se najít v terénu i na mapě.</p>
+ <a href="https://mapy.cz/s/XWif" target="_blank" rel="noopener noreferrer">Ukázkové kontroly na mapě <span aria-hidden="true">↗</span></a>
+ </details>
+ <details>
+ <summary>Na startu</summary>
+ <p>Vybíhá se, jak kdo chce, s rozumným odstupem, například po pěti minutách. Předem je potřeba se domluvit, zda se po startu prvního účastníka mohou ostatní ještě dívat do mapy.</p>
+ </details>
+ <details>
+ <summary>Na trati</summary>
+ <p>Čas si měří každý sám. Jako doklad o tom, že účastník na místě kontroly byl, stačí jeho slovo. Nejlépe je dotknout se objektu kontroly. Kdo si není jistý, zda našel správné místo, může si objekt třeba vyfotit.</p>
+ <p>Pro pořádek si každý zaznamenává trasu.</p>
+ <p>K orientaci lze použít <strong>buzolu</strong>, a to i elektronickou, například v mobilu. Použít lze pouze domluvenou mapu. Elektronická navigace ani elektronické mapy v mobilu či jiném zařízení nejsou povoleny.</p>
+ </details>
  <details open>
  <summary>Bodování</summary>
  <p>Každý účastník má jeden zápis. Skupina, která běží společně a zapisuje jeden výsledek, se počítá jako jeden účastník. Body za kontrolu získávají jen ti, kteří ji našli.</p>
@@ -86,31 +111,6 @@ function rules(){
  <p>Při zpoždění do 5 minut včetně se odečte třetina maximální ceny kontroly, tedy třetina počtu účastníků. Za každou další minutu se odečte stejný počet bodů. Třetina se zaokrouhluje na celé body, nejméně však na jeden bod.</p>
  <table aria-label="Příklady bodových srážek za zpoždění"><thead><tr><th>Účastníků</th><th>Včas</th><th>1–5 min</th><th>6 min</th><th>10 min</th></tr></thead><tbody>${[3,8,14,20].map(n=>`<tr><th>${n}</th>${[0,5,6,10].map(m=>`<td>${-penalty(n,m)}</td>`).join('')}</tr>`).join('')}</tbody></table>
  <p>Od součtu bodů za navštívené kontroly se odečte případná penalizace. Účastníci se stejným počtem bodů se dělí o pořadí.</p><p class="fine">U starších běháčků zachováváme srážky a bonusy zapsané v Excelu.</p>
- </details>
- <details>
- <summary>Jak se běží</summary>
- <p>Úkolem je v časovém limitu (většinou <strong>3 hodiny</strong>) oběhnout nebo obejít co nejvíce kontrol. Trasa je volná, pořadí kontrol si každý volí sám (<em>scorelauf</em>).</p>
- </details>
- <details>
- <summary>Před startem</summary>
- <p>Před startem se zvolí oblast, ve které se poběží. Oblast, kterou používáme, má rozměry <strong>5,8 × 3,6 km</strong> a měřítko mapy je přibližně <strong>1 : 14 000</strong>.</p>
- <p>Každý účastník si předem sám vybere v mapě dohodnutý počet míst (kontrol). Zkušenost ukazuje, že přiměřený počet je <strong>20 až 30 kontrol celkem</strong>. Například při třech účastnících vybírá každý podle dohody 7 až 9 kontrol.</p>
- </details>
- <details>
- <summary>Co může být kontrolou?</summary>
- <p>Kontrolou může být například vrchol, výrazný objekt v mapě, studánka, křížení výrazných cest, hospoda… Zkrátka cokoli, co je jasně určené a dá se najít v terénu i na mapě.</p>
- <a href="https://mapy.cz/s/XWif" target="_blank" rel="noopener noreferrer">Ukázkové kontroly na mapě <span aria-hidden="true">↗</span></a>
- </details>
- <details>
- <summary>Na startu</summary>
- <p>Když se účastníci na startu sejdou, navzájem si zakreslí kontroly do svých map. V květnu 2017 jsme zavedli pravidlo, že <strong>jednu kontrolu</strong> každý umísťuje až po zakreslení všech ostatních.</p>
- <p>Vybíhá se, jak kdo chce, s rozumným odstupem, například po pěti minutách. Předem je potřeba se domluvit, zda se po startu prvního účastníka mohou ostatní ještě dívat do mapy.</p>
- </details>
- <details>
- <summary>Na trati</summary>
- <p>Čas si měří každý sám. Jako doklad o tom, že účastník na místě kontroly byl, stačí jeho slovo. Nejlépe je dotknout se objektu kontroly. Kdo si není jistý, zda našel správné místo, může si objekt třeba vyfotit.</p>
- <p>Pro pořádek si každý zaznamenává trasu. Dříve k tomu sloužilo například Endomondo.</p>
- <p>K orientaci lze použít <strong>buzolu</strong>, a to i elektronickou, například v mobilu. Použít lze pouze domluvenou mapu. Elektronická navigace ani elektronické mapy v mobilu či jiném zařízení nejsou povoleny.</p>
  </details>
  <details>
  <summary>Proč se to jmenuje Běháček</summary>
