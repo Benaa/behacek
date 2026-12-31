@@ -4,7 +4,7 @@
     "name": "Frýdlant leva prava",
     "date": "2026-12-31",
     "locked": false,
-    "revision": 10,
+    "revision": 11,
     "runs": [
       {
         "id": "c328bcee-777d-4fb8-81fd-d39f75e6588d",
@@ -176,6 +176,23 @@
         "name": "Viki a Tonda",
         "hit": [
           21
+        ],
+        "minutes": 0,
+        "note": "",
+        "bonus": 0,
+        "revision": 1
+      },
+      {
+        "id": "741f2867-0fe2-440b-8175-28452a15a272",
+        "name": "Terka+Hani+Vážka+Adim",
+        "hit": [
+          3,
+          4,
+          12,
+          16,
+          21,
+          23,
+          24
         ],
         "minutes": 0,
         "note": "",
