@@ -4,7 +4,7 @@
     "name": "Frýdlant leva prava",
     "date": "2026-12-31",
     "locked": false,
-    "revision": 13,
+    "revision": 14,
     "runs": [
       {
         "id": "c328bcee-777d-4fb8-81fd-d39f75e6588d",
@@ -174,13 +174,11 @@
       {
         "id": "2a5aa699-c57e-4ff8-a83a-f06fb1147918",
         "name": "Viki a Tonda",
-        "hit": [
-          21
-        ],
+        "hit": [],
         "minutes": 0,
         "note": "",
         "bonus": 0,
-        "revision": 1
+        "revision": 2
       },
       {
         "id": "741f2867-0fe2-440b-8175-28452a15a272",
