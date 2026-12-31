@@ -4,7 +4,7 @@
     "name": "Frýdlant leva prava",
     "date": "2026-12-31",
     "locked": false,
-    "revision": 8,
+    "revision": 9,
     "runs": [
       {
         "id": "c328bcee-777d-4fb8-81fd-d39f75e6588d",
@@ -197,7 +197,8 @@
       22,
       23,
       24
-    ]
+    ],
+    "description": "https://play-map.com/event?id=1137&lang=czech"
   },
   {
     "id": "2026-01-01",
