@@ -4,7 +4,7 @@
     "name": "Frýdlant leva prava",
     "date": "2026-12-31",
     "locked": false,
-    "revision": 3,
+    "revision": 4,
     "runs": [
       {
         "id": "c328bcee-777d-4fb8-81fd-d39f75e6588d",
@@ -62,6 +62,35 @@
         ],
         "minutes": 0,
         "note": "",
+        "bonus": 0,
+        "revision": 1
+      },
+      {
+        "id": "3f2364ad-491e-47e6-9a81-2af4e33681e8",
+        "name": "Ričí",
+        "hit": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          23
+        ],
+        "minutes": 0,
+        "note": "Byla to zábava",
         "bonus": 0,
         "revision": 1
       }
