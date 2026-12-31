@@ -4,7 +4,7 @@
     "name": "Frýdlant leva prava",
     "date": "2026-12-31",
     "locked": false,
-    "revision": 11,
+    "revision": 12,
     "runs": [
       {
         "id": "c328bcee-777d-4fb8-81fd-d39f75e6588d",
@@ -193,6 +193,25 @@
           21,
           23,
           24
+        ],
+        "minutes": 0,
+        "note": "",
+        "bonus": 0,
+        "revision": 1
+      },
+      {
+        "id": "b84b93df-7b1b-4573-ae34-31c07dd4a845",
+        "name": "Olivie",
+        "hit": [
+          3,
+          4,
+          12,
+          13,
+          17,
+          18,
+          21,
+          22,
+          23
         ],
         "minutes": 0,
         "note": "",
