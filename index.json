@@ -4,7 +4,7 @@
     "name": "Frýdlant leva prava",
     "date": "2026-12-31",
     "locked": false,
-    "revision": 7,
+    "revision": 8,
     "runs": [
       {
         "id": "c328bcee-777d-4fb8-81fd-d39f75e6588d",
@@ -76,7 +76,6 @@
           5,
           7,
           8,
-          9,
           10,
           11,
           12,
@@ -92,7 +91,7 @@
         "minutes": 0,
         "note": "Byla to zábava",
         "bonus": 0,
-        "revision": 1
+        "revision": 2
       },
       {
         "id": "1e5f687b-4c2e-4df9-8c90-e52088e09f2a",
