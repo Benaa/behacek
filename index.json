@@ -3,8 +3,8 @@
     "id": "9c36e5ba-e20e-4c95-a2c3-f975603c8c36",
     "name": "Frýdlant leva prava",
     "date": "2026-12-31",
-    "locked": false,
-    "revision": 16,
+    "locked": true,
+    "revision": 17,
     "runs": [
       {
         "id": "c328bcee-777d-4fb8-81fd-d39f75e6588d",
